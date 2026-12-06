@@ -1,6 +1,6 @@
 "use client"
 import Link from "next/link";
-import { formatSize } from "@/lib/formatSize";
+import SizeLabel from "@/components/shared/SizeLabel";
 import ActionButtons from "../ActionButtons";
 import SellerDetails from "../SellerDetails";
 import { CheckIcon } from "@/icons";
@@ -99,9 +99,10 @@ const ProductDetails = ({ product }: { product: IProductWithUser }) => {
         <div className="flex flex-row items-center justify-between gap-x-2 w-full">
           <div className="flex md:gap-x-8 gap-x-4 items-center">
             <h2 className="w-30">Available Size: </h2>
-            <Link href={`/shop?size=${product?.size?.id}`} className="hover:underline">{formatSize(product?.size, product?.SizeFormat)}</Link>
+            <Link href={`/shop?size=${product?.size?.id}`} className="hover:underline"><SizeLabel size={product?.size} format={product?.SizeFormat} /></Link>
           </div>
-          <Sizechart group={product?.sizechart} selectedSizeId={product?.size?.id} />
+          {/* a custom size belongs to no group, so there is no chart to show */}
+          {product?.sizechart ? <Sizechart group={product.sizechart} selectedSizeId={product?.size?.id} /> : null}
         </div>
         <div className="flex md:gap-x-8 gap-x-4 items-center">
           <h2 className="w-[120px]">Colour: </h2>

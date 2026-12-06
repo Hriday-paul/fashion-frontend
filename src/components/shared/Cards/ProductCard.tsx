@@ -1,4 +1,5 @@
 "use client";
+import SizeLabel from "@/components/shared/SizeLabel";
 import ProductPrice from "@/components/shared/ProductPrice";
 import FavouritesWithServer from "@/app/(public)/shop/[productId]/_components/FavouritesWithServer";
 import { Card, CardContent } from "@/components/ui/card";
@@ -59,7 +60,7 @@ const ProductCard = ({
             </p>
             <div className='flex flex-row flex-wrap justify-between items-center'>
               <p className="md:text-base text-primary-black">{data?.brand?.name}</p>
-              <p className="md:text-base text-primary-black">{data?.size?.title}</p>
+              <p className="md:text-base text-primary-black"><SizeLabel size={data?.size} format={data?.SizeFormat} /></p>
             </div>
             <ProductPrice price={data?.price} finalPrice={data?.finalPrice} />
           </Link>

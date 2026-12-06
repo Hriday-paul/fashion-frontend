@@ -1,4 +1,5 @@
 "use client"
+import SizeLabel from "@/components/shared/SizeLabel";
 import FormatCurrency from "@/components/shared/FormatCurrency";
 import { IOrder, OrderStatus } from '@/types'
 import React, { useState } from 'react'
@@ -184,7 +185,7 @@ function PurchaseItem({ order }: { order: IOrder }) {
                                         </Link>
                                     </p>
                                     <p className={cn("text-sm text-muted-foreground", item?.isCancelled ? "line-through" : "")}>
-                                        Size <span className="font-semibold text-foreground">{item.product?.size?.title}</span>
+                                        Size <span className="font-semibold text-foreground"><SizeLabel size={item.product?.size} format={item.product?.SizeFormat} /></span>
                                     </p>
                                     <p className={cn("text-sm text-muted-foreground", item?.isCancelled ? "line-through" : "")}>
                                         Price <span className="font-semibold text-foreground"><FormatCurrency fixed amount={item.unitAllocatedPrice} /></span>

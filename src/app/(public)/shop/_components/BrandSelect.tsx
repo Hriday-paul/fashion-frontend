@@ -88,7 +88,7 @@ export default function BrandSelect({categoryId}: {categoryId?: string}) {
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder="Find a brand"
-                            className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground py-3"
+                            className="flex-1 bg-transparent text-base md:text-sm outline-none placeholder:text-muted-foreground py-3"
                             onKeyDown={(e) => e.stopPropagation()}
                         />
                         {query && (

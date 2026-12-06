@@ -78,13 +78,22 @@ type PhotoSlot = ExistingSlot | NewSlot;
 // ---- Maps an IProduct into the form's default values. ----
 // Adjust the right-hand sides to match your actual IProduct field names.
 function getDefaultValues(product: IProduct): ProductFormValues {
+    // a custom size belongs to no group: show it as the typed custom value, not a listed size
+    // both fields must be present and null; a response without them is not treated as custom
+    const isCustomSize = Boolean(product.size) && product.size?.groupId === null && product.size?.letterGroupId === null;
+    const format = product.SizeFormat;
+    const customValue = isCustomSize && format && format !== "LETTER" ? product.size?.[format] ?? "" : "";
+
     return {
         title: product.title ?? "",
         productDescription: product.description ?? "",
         categoryId: product.categoryId ?? product.category?.id ?? "",
-        sizeId: product.size?.id ?? product.sizeId ?? "",
+        sizeId: customValue ? "" : product.size?.id ?? product.sizeId ?? "",
+        customSize: customValue,
         SizeFormat: product.SizeFormat ?? "",
-        brandId: product.brand?.id ?? product.brandId ?? "",
+        // a seller-typed brand is hidden from the brand list, so show it as the typed value
+        brandId: product.brand?.isCustom ? "" : product.brand?.id ?? product.brandId ?? "",
+        customBrand: product.brand?.isCustom ? product.brand.name : "",
         tags: product.tags ?? [],
         fabric: product?.materials?.length
             ? product.materials.map((m) => m?.material?.id || m?.id)
@@ -207,8 +216,10 @@ function EditlistingForm({ product }: { product: IProduct }) {
         form.setValue("categoryId", cat.id, { shouldValidate: true });
         // Category changed -> previously selected size/brand/materials may no longer be valid
         form.setValue("sizeId", "", { shouldValidate: false });
+        form.setValue("customSize", "", { shouldValidate: false });
         form.setValue("SizeFormat", "", { shouldValidate: false });
         form.setValue("brandId", "", { shouldValidate: false });
+        form.setValue("customBrand", "", { shouldValidate: false });
         form.setValue("fabric", [], { shouldValidate: false });
     }
 

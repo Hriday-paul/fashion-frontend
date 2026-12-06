@@ -1,5 +1,6 @@
 "use client";
 
+import SizeLabel from "@/components/shared/SizeLabel";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog";
 import GbpInput from "@/components/shared/GbpInput";
@@ -120,7 +121,7 @@ export default function SendOfferModal({
                   <p className="text-base line-clamp-1">
                     {product?.title}
                   </p>
-                  <p className="text-gray-700 ">{product?.size?.title}</p>
+                  <p className="text-gray-700 "><SizeLabel size={product?.size} format={product?.SizeFormat} /></p>
                   <p className="text-gray-700">Price: <span className="font-semibold text-primary-black">{format(product?.finalPrice)}</span></p>
 
                   {/* <p className="text-[#E12728]">Offer Expire in 24 hrs</p> */}

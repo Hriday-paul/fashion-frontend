@@ -16,7 +16,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import appleIcon from "@/assets/icons/apple.png";
@@ -32,6 +32,7 @@ import { GoogleAuthProvider, OAuthProvider, signInWithPopup } from "firebase/aut
 import { auth } from "@/firebase.init";
 import { AccountStatusModal, AccountApprovalStatus } from "./AccountStatusModal";
 import { setAuthCookie } from "@/lib/Actions/Auth.action";
+import { saveAuthCallback } from "@/lib/authCallback";
 
 const formSchema = z.object({
   email: z
@@ -56,6 +57,11 @@ const SIgnInForm = () => {
     resolver: zodResolver(formSchema),
   });
   const callbackUrl = useSearchParams().get("callbackUrl");
+
+  // keep the callback for a guest who goes on to sign up: the new account returns here after verifying
+  useEffect(() => {
+    saveAuthCallback(callbackUrl);
+  }, [callbackUrl]);
 
   const [approvalModal, setApprovalModal] = useState<{
     open: boolean;

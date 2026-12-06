@@ -8,9 +8,17 @@ export const formattedData = (data: z.infer<typeof productFormSchema>) => {
     description: data?.productDescription,
     price: Number(data?.price),
     discountPct: Number(data?.discountPct) || 0,
-    brandId: data?.brandId,
-    sizeId: data?.sizeId,
-    SizeFormat: data?.SizeFormat,
+    // id = a brand from the list; otherwise name = the brand the seller typed
+    brand: {
+      id: data?.brandId || null,
+      name: data?.brandId ? null : data?.customBrand?.trim() || null,
+    },
+    // id = a size from the list; otherwise name = a custom size for the chosen format
+    size: {
+      id: data?.sizeId || null,
+      name: data?.sizeId ? null : data?.customSize?.trim() || null,
+      format: data?.SizeFormat,
+    },
     categoryId: data?.categoryId,
     condition: data?.condition,
     color: data?.color,

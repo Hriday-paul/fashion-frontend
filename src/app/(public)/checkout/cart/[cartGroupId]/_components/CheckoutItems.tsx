@@ -1,6 +1,6 @@
 import FormatCurrency from "@/components/shared/FormatCurrency";
 import CustomAvatar from '@/components/ui/custom-avatar';
-import { formatSize } from "@/lib/formatSize";
+import SizeLabel from "@/components/shared/SizeLabel";
 import { getCheckoutItems } from '@/lib/services/Cartprods';
 import { ICartGroup } from '@/types';
 import { defaultImg } from '@/utils/defaultImg';
@@ -85,7 +85,7 @@ const CartProds = async ({ cartPromise }: { cartPromise: Promise<{ data: ICartGr
                                                             <p className="text-sm font-bold">+ <FormatCurrency fixed amount={item?.extraDonation} /> (extra donation)</p>
                                                         )}
                                                     </div>
-                                                    <p className="text-sm text-gray-700">{formatSize(item?.product?.size, item?.product?.SizeFormat)}</p>
+                                                    <p className="text-sm text-gray-700"><SizeLabel size={item?.product?.size} format={item?.product?.SizeFormat} /></p>
                                                 </Link>
 
                                             </div>

@@ -1,4 +1,5 @@
 "use client";
+import SizeLabel from "@/components/shared/SizeLabel";
 import FormatCurrency from "@/components/shared/FormatCurrency";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -76,7 +77,7 @@ const FavProds = ({ favoriteProds }: { favoriteProds: IFavoriteItem[] }) => {
                       </p>
 
                       <p className="text-sm font-semibold">
-                        {product?.product?.size?.title}
+                        <SizeLabel size={product?.product?.size} format={product?.product?.SizeFormat} />
                       </p>
 
 

@@ -39,30 +39,44 @@ export default function SizeSelector({
                 <Controller
                     control={control}
                     name={"SizeFormat"}
-                    render={({ field: formatField, fieldState: formatState }) => {
-                        const error = fieldState.error ?? formatState.error;
-                        return (
-                            <div className="flex flex-col gap-1">
-                                <SizeSelectorInner
-                                    groups={groups}
-                                    sizeId={field.value}
-                                    format={formatField.value as SizeFormat | ""}
-                                    onChange={(sizeId, format) => {
-                                        formatField.onChange(format);
-                                        field.onChange(sizeId);
-                                    }}
-                                    onFormatChange={(format) => {
-                                        // a new format invalidates the previously picked size
-                                        formatField.onChange(format);
-                                        field.onChange("");
-                                    }}
-                                    isDisabled={isDisabled}
-                                    placeholder={placeholder}
-                                />
-                                {error && <p className="text-sm text-destructive">{error.message}</p>}
-                            </div>
-                        );
-                    }}
+                    render={({ field: formatField, fieldState: formatState }) => (
+                        <Controller
+                            control={control}
+                            name={"customSize"}
+                            render={({ field: customField, fieldState: customState }) => {
+                                const error = fieldState.error ?? formatState.error ?? customState.error;
+                                return (
+                                    <div className="flex flex-col gap-1">
+                                        <SizeSelectorInner
+                                            groups={groups}
+                                            sizeId={field.value}
+                                            customSize={customField.value ?? ""}
+                                            format={formatField.value as SizeFormat | ""}
+                                            onChange={(sizeId, format) => {
+                                                formatField.onChange(format);
+                                                field.onChange(sizeId);
+                                                customField.onChange("");
+                                            }}
+                                            onCustomChange={(name, format) => {
+                                                formatField.onChange(format);
+                                                field.onChange("");
+                                                customField.onChange(name);
+                                            }}
+                                            onFormatChange={(format) => {
+                                                // a new format invalidates the previously picked or typed size
+                                                formatField.onChange(format);
+                                                field.onChange("");
+                                                customField.onChange("");
+                                            }}
+                                            isDisabled={isDisabled}
+                                            placeholder={placeholder}
+                                        />
+                                        {error && <p className="text-sm text-destructive">{error.message}</p>}
+                                    </div>
+                                );
+                            }}
+                        />
+                    )}
                 />
             )}
         />
@@ -74,23 +88,31 @@ export default function SizeSelector({
 interface SizeSelectorInnerProps {
     groups: ISizeGroupItem[];
     sizeId: string | undefined;
+    customSize: string;
     format: SizeFormat | "";
     onChange: (sizeId: string, format: SizeFormat) => void;
+    onCustomChange: (name: string, format: SizeFormat) => void;
     onFormatChange: (format: SizeFormat) => void;
     isDisabled: boolean;
     placeholder: string;
 }
 
+const CUSTOM_SIZE_MAX = 30;
+
 function SizeSelectorInner({
     groups,
     sizeId,
+    customSize,
     format,
     onChange,
+    onCustomChange,
     onFormatChange,
     isDisabled,
     placeholder,
 }: SizeSelectorInnerProps) {
     const [open, setOpen] = useState(false);
+    // the value typed in the "Custom size" row before it is applied
+    const [customDraft, setCustomDraft] = useState("");
     // "format" lists LETTER / US / UK ..., "size" lists the values of the chosen format
     const [step, setStep] = useState<"format" | "size">("format");
     const [search, setSearch] = useState("");
@@ -111,8 +133,9 @@ function SizeSelectorInner({
     const sizesForFormat: { size: ISizeItem; label: string }[] = !format
         ? []
         : format === "LETTER"
-            ? (letterGroup?.sizes ?? []).map((size) => ({ size, label: size.US }))
-            : sizeGroups.flatMap((group) => group.sizes).map((size) => ({ size, label: size[format] }));
+            ? (letterGroup?.sizes ?? []).map((size) => ({ size, label: size.US ?? size.title }))
+            // formats are optional per size, so skip sizes that have no value for this format
+            : sizeGroups.flatMap((group) => group.sizes).flatMap((size) => size[format] ? [{ size, label: size[format] as string }] : []);
 
     const filtered = search.trim()
         ? sizesForFormat.filter((item) => item.label.toLowerCase().includes(search.toLowerCase()))
@@ -120,9 +143,20 @@ function SizeSelectorInner({
 
     const selected = sizesForFormat.find((item) => item.size.id === sizeId);
 
+    // the custom size row shows on every format of a size group that allows it (never on LETTER)
+    const allowCustom = Boolean(format) && format !== "LETTER" && sizeGroups.some((group) => group.allowedCustomSize);
+    const usesCustom = allowCustom && !sizeId && Boolean(customSize);
+
+    // a stored custom size the group no longer allows (e.g. switched off after listing) is dropped,
+    // so the seller sees an empty size and has to choose again instead of hitting a hidden 400
+    useEffect(() => {
+        if (groups.length > 0 && format && customSize && !sizeId && !allowCustom) onFormatChange(format);
+    }, [groups.length, format, customSize, sizeId, allowCustom, onFormatChange]);
+
     function openPanel() {
         if (isDisabled) return;
         setSearch("");
+        setCustomDraft(customSize);
         // reopen on the values step when a format is already chosen
         setStep(format ? "size" : "format");
         setOpen(true);
@@ -139,13 +173,23 @@ function SizeSelectorInner({
     }
 
     function handleFormatSelect(next: SizeFormat) {
-        if (next !== format) onFormatChange(next);
+        if (next !== format) {
+            onFormatChange(next);
+            setCustomDraft("");
+        }
         setSearch("");
         setStep("size");
     }
 
     function handleSizeSelect(size: ISizeItem) {
         onChange(size.id, format as SizeFormat);
+        closePanel();
+    }
+
+    function handleCustomApply() {
+        const name = customDraft.trim();
+        if (!name || !format) return;
+        onCustomChange(name, format);
         closePanel();
     }
 
@@ -244,29 +288,72 @@ function SizeSelectorInner({
                             </div>
                         ))
                     )
-                ) : filtered.length === 0 ? (
-                    <p className="text-base text-muted-foreground text-center py-10">
-                        No sizes found
-                    </p>
                 ) : (
-                    filtered.map(({ size, label }) => (
-                        <div
-                            key={size.id}
-                            onClick={() => handleSizeSelect(size)}
-                            className={`flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-muted/60 transition-colors border-b border-border/40 last:border-0 ${sizeId === size.id ? "bg-muted" : ""}`}
-                        >
-                            <span className="flex-1 text-foreground">{label}</span>
-                            <div className="shrink-0 ml-2">
-                                <RadioCircle selected={sizeId === size.id} />
+                    <>
+                        {filtered.length === 0 ? (
+                            <p className={`text-base text-muted-foreground text-center ${allowCustom ? "py-6" : "py-10"}`}>
+                                No sizes found
+                            </p>
+                        ) : (
+                            filtered.map(({ size, label }) => (
+                                <div
+                                    key={size.id}
+                                    onClick={() => handleSizeSelect(size)}
+                                    className={`flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-muted/60 transition-colors border-b border-border/40 last:border-0 ${sizeId === size.id ? "bg-muted" : ""}`}
+                                >
+                                    <span className="flex-1 text-foreground">{label}</span>
+                                    <div className="shrink-0 ml-2">
+                                        <RadioCircle selected={sizeId === size.id} />
+                                    </div>
+                                </div>
+                            ))
+                        )}
+
+                        {/* Custom size: the seller types a value for the chosen format */}
+                        {allowCustom && (
+                            <div className={`px-4 py-3 border-t border-border ${usesCustom ? "bg-muted" : ""}`}>
+                                <div className="flex items-center justify-between mb-2">
+                                    <span className="text-foreground">Custom size</span>
+                                    <RadioCircle selected={usesCustom} />
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <input
+                                        type="text"
+                                        value={customDraft}
+                                        maxLength={CUSTOM_SIZE_MAX}
+                                        onChange={(e) => setCustomDraft(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            // keep Enter from submitting the whole product form
+                                            if (e.key === "Enter") {
+                                                e.preventDefault();
+                                                handleCustomApply();
+                                            }
+                                        }}
+                                        placeholder={`Enter your ${formatLabel(format as SizeFormat)} size`}
+                                        className="flex-1 min-w-0 bg-white border border-gray-200 focus:border-primary-black rounded px-2 py-2 text-sm outline-none placeholder:text-muted-foreground"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={handleCustomApply}
+                                        disabled={!customDraft.trim()}
+                                        className="shrink-0 rounded bg-primary-black text-white text-sm px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        Use
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                    ))
+                        )}
+                    </>
                 )}
             </div>
         </div>
     );
 
-    const triggerText = selected ? `${format === "LETTER" ? "" : `${format} `}${selected.label}` : placeholder;
+    const triggerText = selected
+        ? `${format === "LETTER" ? "" : `${format} `}${selected.label}`
+        : usesCustom
+            ? `${format} ${customSize}`
+            : placeholder;
 
     return (
         <div ref={wrapperRef} className="relative w-full">
@@ -283,7 +370,7 @@ function SizeSelectorInner({
                     disabled={isDisabled}
                     className={`flex items-center justify-between w-full bg-white rounded border border-gray-200 focus:border-primary-black px-3 md:py-3 py-2 text-sm text-left focus:outline-none transition-opacity cursor-pointer ${isDisabled ? "opacity-80 bg-zinc-50 cursor-not-allowed" : ""}`}
                 >
-                    <span className={selected ? "text-foreground" : "text-muted-foreground"}>
+                    <span className={selected || usesCustom ? "text-foreground" : "text-muted-foreground"}>
                         {triggerText}
                     </span>
                     <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />

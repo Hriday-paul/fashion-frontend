@@ -24,6 +24,10 @@ import { UserRole } from "@/types";
 import { jwtDecode } from "jwt-decode";
 import { getRoleKey } from "@/data/dummyData.tsx/userRoleData";
 import { Loader2 } from "lucide-react";
+import { useAppDispatch } from "@/redux/hooks";
+import { setUser } from "@/redux/features/authSlice";
+import { setAuthCookie } from "@/lib/Actions/Auth.action";
+import { takeAuthCallback } from "@/lib/authCallback";
 
 const RESEND_SECONDS = 60;
 
@@ -50,6 +54,7 @@ const VerifyOtpForm = () => {
   const [verifyOtp, { isLoading }] = useVerifyOtpMutation();
   const [resendOtp, { isLoading: isResending }] = useResendOtpMutation();
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const searchParams = useSearchParams();
   const status = searchParams.get("status");
 
@@ -128,6 +133,29 @@ const VerifyOtpForm = () => {
 
         sessionStorage.removeItem("verifyOtpToken");
         sessionStorage.removeItem("otpEmail");
+
+        // an account that needs no approval comes back signed in: save the session like a login and skip sign-in
+        if (res?.data?.loggedIn && res?.data?.accessToken && res?.data?.refreshToken) {
+          sessionStorage.removeItem("signupRole");
+          sessionStorage.removeItem("signUpToken");
+
+          dispatch(
+            setUser({
+              user: res?.data?.user,
+              accessToken: res?.data?.accessToken,
+              refreshToken: res?.data?.refreshToken,
+            })
+          );
+          await setAuthCookie({
+            acstoken: res?.data?.accessToken,
+            reftoken: res?.data?.refreshToken,
+          });
+
+          toast.success("Email verified! Welcome to Fashi-ON.");
+          router.refresh();
+          router.replace(takeAuthCallback() || "/profile");
+          return;
+        }
 
         if (resolvedRole && resolvedRole !== UserRole.INDIVIDUAL_USER) {
           const encodeRole = getRoleKey(resolvedRole);

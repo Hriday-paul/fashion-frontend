@@ -1,6 +1,6 @@
 import ProductPrice from "@/components/shared/ProductPrice";
 import React from 'react'
-import { formatSize } from "@/lib/formatSize";
+import SizeLabel from "@/components/shared/SizeLabel";
 import FavouritesWithServer from "@/app/(public)/shop/[productId]/_components/FavouritesWithServer";
 import { Card, CardContent } from "@/components/ui/card";
 import { defaultImg } from "@/utils/defaultImg";
@@ -42,7 +42,7 @@ function FavouriteProdCard({ favoriteItem }: { favoriteItem: IFavoriteItem }) {
                         </p>
                         <div className='flex flex-row justify-between items-center'>
                             <p className="md:text-lg text-primary-black">{data?.brand?.name}</p>
-                            <p className="md:text-lg text-primary-black">{formatSize(data?.size, data?.SizeFormat)}</p>
+                            <p className="md:text-lg text-primary-black"><SizeLabel size={data?.size} format={data?.SizeFormat} /></p>
                         </div>
                         <ProductPrice price={data?.price} finalPrice={data?.finalPrice} />
                     </Link>

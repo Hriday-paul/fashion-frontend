@@ -21,6 +21,8 @@ export interface IProductImage {
 export interface IBrand {
   id: string;
   name: string;
+  // true for a brand a seller typed in (hidden from brand lists)
+  isCustom?: boolean;
   order: number;
   categoryId: string;
   createdAt: string;
@@ -34,17 +36,22 @@ export interface ISizeItem {
   id: string;
   title: string;
   order: number;
-  UK: string;
-  US: string;
-  EU: string;
-  FR: string;
-  IT: string;
+  UK: string | null;
+  US: string | null;
+  EU: string | null;
+  FR: string | null;
+  IT: string | null;
+  // both null on a seller's custom size (it belongs to no group); only sent where the full size row is returned
+  groupId?: string | null;
+  letterGroupId?: string | null;
 }
 
 export interface ISizeGroupItem {
   id: string;
   groupName: string;
   isLetter: boolean;
+  // sellers may enter their own size (size groups only, never the letter group)
+  allowedCustomSize: boolean;
   sizes: ISizeItem[];
 }
 

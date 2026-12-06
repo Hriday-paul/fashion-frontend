@@ -41,18 +41,35 @@ export default function BrandSelector({
             control={control}
             name={"brandId"}
             render={({ field, fieldState }) => (
-                <div className="flex flex-col gap-1">
-                    <BrandSelectorInner
-                        brands={brands}
-                        value={field.value}
-                        onChange={field.onChange}
-                        isDisabled={isDisabled}
-                        placeholder={placeholder}
-                    />
-                    {fieldState.error && (
-                        <p className="text-sm text-destructive">{fieldState.error.message}</p>
-                    )}
-                </div>
+                <Controller
+                    control={control}
+                    name={"customBrand"}
+                    render={({ field: customField, fieldState: customState }) => {
+                        const error = fieldState.error ?? customState.error;
+                        return (
+                            <div className="flex flex-col gap-1">
+                                <BrandSelectorInner
+                                    brands={brands}
+                                    value={field.value}
+                                    customBrand={customField.value ?? ""}
+                                    onChange={(id) => {
+                                        field.onChange(id);
+                                        customField.onChange("");
+                                    }}
+                                    onCustomChange={(name) => {
+                                        field.onChange("");
+                                        customField.onChange(name);
+                                    }}
+                                    isDisabled={isDisabled}
+                                    placeholder={placeholder}
+                                />
+                                {error && (
+                                    <p className="text-sm text-destructive">{error.message}</p>
+                                )}
+                            </div>
+                        );
+                    }}
+                />
             )}
         />
     );
@@ -63,26 +80,35 @@ export default function BrandSelector({
 interface BrandSelectorInnerProps {
     brands: BrandOption[];
     value: string | undefined;
+    customBrand: string;
     onChange: (id: string) => void;
+    onCustomChange: (name: string) => void;
     isDisabled: boolean;
     placeholder: string;
 }
 
+const CUSTOM_BRAND_MAX = 50;
+
 function BrandSelectorInner({
     brands,
     value,
+    customBrand,
     onChange,
+    onCustomChange,
     isDisabled,
     placeholder,
 }: BrandSelectorInnerProps) {
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState("");
+    // the brand typed in the "Can't find your brand?" row before it is applied
+    const [customDraft, setCustomDraft] = useState("");
     const [showTooltip, setShowTooltip] = useState(false);
     const searchRef = useRef<HTMLInputElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
     const wrapperRef = useRef<HTMLDivElement>(null);
 
     const selectedBrand = brands.find((s) => s.id === value);
+    const usesCustom = !value && Boolean(customBrand);
 
     const filtered = search.trim()
         ? brands.filter((s) => s.name.toLowerCase().includes(search.toLowerCase()))
@@ -91,7 +117,15 @@ function BrandSelectorInner({
     function openPanel() {
         if (isDisabled) return;
         setSearch("");
+        setCustomDraft(customBrand);
         setOpen(true);
+    }
+
+    function handleCustomApply() {
+        const name = (customDraft || search).trim();
+        if (!name) return;
+        onCustomChange(name);
+        closePanel();
     }
 
     function closePanel() {
@@ -125,6 +159,7 @@ function BrandSelectorInner({
     // ── Shared list content ──────────────────────────────────────────────────
 
     const listContent = (
+        <>
         <div className="overflow-y-auto" style={{ maxHeight: "320px" }}>
             {filtered.length === 0 ? (
                 <p className="text-base text-muted-foreground text-center py-10">
@@ -154,6 +189,37 @@ function BrandSelectorInner({
                 })
             )}
         </div>
+
+            {/* Custom brand, pinned below the scrolling list: the API reuses a brand with the same name, or creates it */}
+            <div className={`shrink-0 px-4 py-3 border-t border-border ${usesCustom ? "bg-muted" : ""}`}>
+                <span className="block mb-2 text-sm text-foreground">Can&apos;t find your brand?</span>
+                <div className="flex items-center gap-2">
+                    <input
+                        type="text"
+                        value={customDraft}
+                        maxLength={CUSTOM_BRAND_MAX}
+                        onChange={(e) => setCustomDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                            // keep Enter from submitting the whole product form
+                            if (e.key === "Enter") {
+                                e.preventDefault();
+                                handleCustomApply();
+                            }
+                        }}
+                        placeholder={search.trim() || "Enter your brand"}
+                        className="flex-1 min-w-0 bg-white border border-gray-200 focus:border-primary-black rounded px-2 py-2 text-base md:text-sm outline-none placeholder:text-muted-foreground"
+                    />
+                    <button
+                        type="button"
+                        onClick={handleCustomApply}
+                        disabled={!(customDraft || search).trim()}
+                        className="shrink-0 rounded bg-primary-black text-white text-sm px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        Use
+                    </button>
+                </div>
+            </div>
+        </>
     );
 
     const searchBar = (
@@ -166,7 +232,7 @@ function BrandSelectorInner({
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search brand..."
-                    className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                    className="flex-1 bg-transparent text-base md:text-sm outline-none placeholder:text-muted-foreground"
                 />
                 {search && (
                     <button type="button" onClick={() => setSearch("")}>
@@ -193,8 +259,8 @@ function BrandSelectorInner({
                     className={`flex items-center justify-between w-full bg-white border border-gray-200 rounded focus-within:border-primary-black px-3 md:py-3 py-2 text-sm text-left focus:outline-none transition-opacity cursor-pointer ${isDisabled ? "opacity-80 bg-zinc-50 cursor-not-allowed" : ""
                         }`}
                 >
-                    <span className={selectedBrand ? "text-foreground" : "text-muted-foreground"}>
-                        {selectedBrand ? selectedBrand.name : placeholder}
+                    <span className={selectedBrand || usesCustom ? "text-foreground" : "text-muted-foreground"}>
+                        {selectedBrand ? selectedBrand.name : usesCustom ? customBrand : placeholder}
                     </span>
                     <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
                 </button>

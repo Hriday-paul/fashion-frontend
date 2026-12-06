@@ -1,3 +1,4 @@
+import SizeLabel from "@/components/shared/SizeLabel";
 import Container from '@/components/shared/Container'
 import React from 'react'
 import { Button } from "@/components/ui/button";
@@ -128,7 +129,7 @@ const CartProds = async ({ cartPromise }: { cartPromise: Promise<{ data: ICartGr
                                                                     <p className="text-sm font-bold">+ <FormatCurrency amount={item?.extraDonation} /> (extra donation)</p>
                                                                 )}
                                                             </div>
-                                                            <p className="text-sm text-gray-700">{item?.product?.size?.title}</p>
+                                                            <p className="text-sm text-gray-700"><SizeLabel size={item?.product?.size} format={item?.product?.SizeFormat} /></p>
                                                         </Link>
                                                         <DltCart cartItemId={item?.id} productId={item?.product?.id} />
                                                     </div>

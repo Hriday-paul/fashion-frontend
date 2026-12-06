@@ -1,4 +1,5 @@
 "use client"
+import SizeLabel from "@/components/shared/SizeLabel";
 import FormatCurrency from "@/components/shared/FormatCurrency";
 import { Button } from "@/components/ui/button";
 import CustomAvatar from "@/components/ui/custom-avatar";
@@ -124,7 +125,7 @@ const CartProds = ({ cart, closeMenu }: { cart: ICartGroup[], closeMenu: () => v
                               >
                                 <p className="text-base font-medium line-clamp-1 text-gray-800">{item?.product?.title}</p>
                                 <p className="text-lg font-semibold"><FormatCurrency withGbp amount={item?.product?.finalPrice} /></p>
-                                <p className="text-sm text-gray-800">{item?.product?.size?.title}</p>
+                                <p className="text-sm text-gray-800"><SizeLabel size={item?.product?.size} format={item?.product?.SizeFormat} /></p>
                               </Link>
                               <DltCart cartItemId={item?.id} productId={item?.product?.id} />
                             </div>

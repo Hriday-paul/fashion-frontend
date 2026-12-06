@@ -1,6 +1,6 @@
 import FormatCurrency from "@/components/shared/FormatCurrency";
 import CustomAvatar from '@/components/ui/custom-avatar';
-import { formatSize } from "@/lib/formatSize";
+import SizeLabel from "@/components/shared/SizeLabel";
 import { getCheckoutItems, GetOfferItems } from '@/lib/services/Cartprods';
 import { ICartGroup, IOffer } from '@/types';
 import { defaultImg } from '@/utils/defaultImg';
@@ -89,7 +89,7 @@ const CartProds = async ({ cartPromise }: { cartPromise: Promise<{ data: IOffer 
                                                     <div className='flex flex-row items-center gap-x-2'>
                                                         <p className="text-lg font-bold"><FormatCurrency fixed estimate amount={item?.product?.finalPrice} decimals={2} /></p>
                                                     </div>
-                                                    <p className="text-sm text-gray-700">{formatSize(item?.product?.size, item?.product?.SizeFormat)}</p>
+                                                    <p className="text-sm text-gray-700"><SizeLabel size={item?.product?.size} format={item?.product?.SizeFormat} /></p>
                                                 </Link>
 
                                             </div>

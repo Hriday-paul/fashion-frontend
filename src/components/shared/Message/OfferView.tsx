@@ -1,5 +1,6 @@
 "use client";
 
+import SizeLabel from "@/components/shared/SizeLabel";
 import { IOfferItem } from '@/types'
 import { defaultImg } from '@/utils/defaultImg'
 import { ChevronRight } from 'lucide-react'
@@ -52,7 +53,7 @@ function OfferView({
                                     <p className="text-base line-clamp-1">
                                         {item?.product?.title}
                                     </p>
-                                    <p className="text-gray-700">{item?.product?.size?.title}</p>
+                                    <p className="text-gray-700"><SizeLabel size={item?.product?.size} format={item?.product?.SizeFormat} /></p>
                                     <p className="text-gray-700">Price: <span className="font-semibold text-primary-black">{format(item?.product?.finalPrice)}</span></p>
                                 </div>
                             </div>

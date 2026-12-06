@@ -31,14 +31,14 @@ export const productFormSchema = z.object({
   fabric: z.array(z.string()).min(1, {
     message: "Please select at least one material.",
   }),
-  brandId: z.string({ required_error: "Please select a brand." }).min(1, {
-    message: "Please select a brand.",
-  }),
-  sizeId: z
-    .string({ required_error: "Please specify available sizes." })
-    .min(1, {
-      message: "Please specify available sizes.",
-    }),
+  // a brand from the list, or empty when the seller typed their own brand (checked below)
+  brandId: z.string().optional(),
+  // a brand typed by the seller; the API reuses a brand with the same name or creates it
+  customBrand: z.string().trim().max(50, { message: "Brand must be at most 50 characters." }).optional(),
+  // a size from the list, or empty when the seller entered a custom size (checked below)
+  sizeId: z.string().optional(),
+  // a custom size typed by the seller (only when the category's size group allows it)
+  customSize: z.string().trim().max(30, { message: "Custom size must be at most 30 characters." }).optional(),
   // one of UK, US, EU, FR, IT, LETTER (validated by the API)
   SizeFormat: z.string({ required_error: "Please select a size format." }).min(1, {
     message: "Please select a size format.",
@@ -82,6 +82,19 @@ export const productFormSchema = z.object({
 
   shippingAddress: z.string().optional(),
 
+}).superRefine((data, ctx) => {
+  // either a listed brand or a typed one
+  if (!data.brandId && !data.customBrand) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["brandId"], message: "Please select a brand." });
+  }
+
+  // either a listed size, or a custom size in a non-letter format
+  if (data.sizeId) return;
+  if (!data.customSize) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["sizeId"], message: "Please specify available sizes." });
+  } else if (data.SizeFormat === "LETTER") {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["sizeId"], message: "Custom size is not available for letter sizes." });
+  }
 });
 
 
@@ -148,7 +161,9 @@ export const productFormDefaultValues: ProductFormValues = {
   condition: "",
   fabric: [],
   brandId: "",
+  customBrand: "",
   sizeId: "",
+  customSize: "",
   SizeFormat: "",
   color: "",
   // careInstructions: [],

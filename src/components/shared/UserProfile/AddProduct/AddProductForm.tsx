@@ -227,8 +227,10 @@ export default function AddProductForm() {
     setSelectedCategory(cat);
     form.setValue("categoryId", cat.id, { shouldValidate: true });
     form.setValue("sizeId", "", { shouldValidate: false });
+    form.setValue("customSize", "", { shouldValidate: false });
     form.setValue("SizeFormat", "", { shouldValidate: false });
     form.setValue("brandId", "", { shouldValidate: false });
+    form.setValue("customBrand", "", { shouldValidate: false });
     form.setValue("fabric", [], { shouldValidate: false });
   }
 

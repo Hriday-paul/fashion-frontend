@@ -150,6 +150,10 @@ Browsing prices use `<FormatCurrency withGbp />` (or `ProductPrice` on product c
 
 Any input whose value is sent to the API as money must use `GbpInput` (`src/components/shared/GbpInput.tsx`): it shows `£` and `GBP`, and renders `ConvertedEstimate` (`≈ $12.70 USD (estimate)`) under the field when the preferred currency is not GBP.
 
+## Sizes
+
+A product's size is shown in the format the seller chose (`product.SizeFormat`: `UK`, `US`, `EU`, `FR`, `IT` or `LETTER`), read from the matching column of `product.size`. Use `<SizeLabel size={product.size} format={product.SizeFormat} />` (`src/components/shared/SizeLabel.tsx`). It renders e.g. "US 10", followed by a small muted "≈ UK 8" when the seller's format isn't UK or Letter and the size has a UK value, the same way browsing prices show a converted amount. For plain text use `formatSize` / `formatSizeWithUk` from `src/lib/formatSize.ts`. Don't show `size.title` for a product's size; it is only a fallback. Any API response that feeds a size display must return `SizeFormat` and the size's format columns.
+
 ## UI layer
 
 - shadcn components live in `src/components/ui`; `components.json` holds the generator config.

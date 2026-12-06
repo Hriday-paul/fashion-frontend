@@ -37,7 +37,7 @@ Each route may contain a `_components/` folder (underscore = not a route) holdin
 | Folder | Purpose |
 |---|---|
 | `ui/` | shadcn/ui primitives (button, dialog, select, table, …). Generated; extend rather than rewrite. |
-| `shared/` | Components used across several pages: `Navbar`, `Footer`, `Cards`, `Modal`, `Pagination`, `Message`, `FormatCurrency`, `SetRates`, … |
+| `shared/` | Components used across several pages: `Navbar`, `Footer`, `Cards`, `Modal`, `Pagination`, `Message`, `FormatCurrency`, `SizeLabel`, `SetRates`, … |
 | `modules/home/` | Sections that make up the home page (hero, new arrivals, trending, feedbacks, …) |
 | `skeletons/` | Loading placeholders |
 | `animatedArrows/` | Small animated arrow components |
