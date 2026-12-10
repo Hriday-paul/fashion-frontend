@@ -17,7 +17,7 @@ interface SizeSelectorProps {
 }
 
 // formats offered for a size group, in the order shown to the seller
-const GROUP_FORMATS: SizeFormat[] = ["US", "UK", "EU", "IT", "FR"];
+const GROUP_FORMATS: Exclude<SizeFormat, "LETTER">[] =["US", "UK", "EU", "IT", "FR"];
 
 const formatLabel = (format: SizeFormat) => (format === "LETTER" ? "Letter" : format);
 
@@ -124,9 +124,12 @@ function SizeSelectorInner({
     const letterGroup = groups.find((group) => group.isLetter);
     const sizeGroups = groups.filter((group) => !group.isLetter);
 
+    // only offer a format that has at least one size to pick, or that takes a custom size
+    const groupSizes = sizeGroups.flatMap((group) => group.sizes);
+    const groupAllowsCustom = sizeGroups.some((group) => group.allowedCustomSize);
     const availableFormats: SizeFormat[] = [
-        ...(letterGroup ? (["LETTER"] as SizeFormat[]) : []),
-        ...(sizeGroups.length ? GROUP_FORMATS : []),
+        ...(letterGroup?.sizes.length ? (["LETTER"] as SizeFormat[]) : []),
+        ...GROUP_FORMATS.filter((item) => groupAllowsCustom || groupSizes.some((size) => size[item])),
     ];
 
     // sizes for the chosen format, with the value shown for that format
@@ -135,7 +138,7 @@ function SizeSelectorInner({
         : format === "LETTER"
             ? (letterGroup?.sizes ?? []).map((size) => ({ size, label: size.US ?? size.title }))
             // formats are optional per size, so skip sizes that have no value for this format
-            : sizeGroups.flatMap((group) => group.sizes).flatMap((size) => size[format] ? [{ size, label: size[format] as string }] : []);
+            : groupSizes.flatMap((size) => size[format] ? [{ size, label: size[format] as string }] : []);
 
     const filtered = search.trim()
         ? sizesForFormat.filter((item) => item.label.toLowerCase().includes(search.toLowerCase()))
@@ -144,7 +147,7 @@ function SizeSelectorInner({
     const selected = sizesForFormat.find((item) => item.size.id === sizeId);
 
     // the custom size row shows on every format of a size group that allows it (never on LETTER)
-    const allowCustom = Boolean(format) && format !== "LETTER" && sizeGroups.some((group) => group.allowedCustomSize);
+    const allowCustom = Boolean(format) && format !== "LETTER" && groupAllowsCustom;
     const usesCustom = allowCustom && !sizeId && Boolean(customSize);
 
     // a stored custom size the group no longer allows (e.g. switched off after listing) is dropped,
