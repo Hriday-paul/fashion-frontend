@@ -124,12 +124,12 @@ function SizeSelectorInner({
     const letterGroup = groups.find((group) => group.isLetter);
     const sizeGroups = groups.filter((group) => !group.isLetter);
 
-    // only offer a format that has at least one size to pick, or that takes a custom size
+    // only offer a format that has at least one size to pick
     const groupSizes = sizeGroups.flatMap((group) => group.sizes);
     const groupAllowsCustom = sizeGroups.some((group) => group.allowedCustomSize);
     const availableFormats: SizeFormat[] = [
         ...(letterGroup?.sizes.length ? (["LETTER"] as SizeFormat[]) : []),
-        ...GROUP_FORMATS.filter((item) => groupAllowsCustom || groupSizes.some((size) => size[item])),
+        ...GROUP_FORMATS.filter((item) => groupSizes.some((size) => Boolean(size[item]?.trim()))),
     ];
 
     // sizes for the chosen format, with the value shown for that format
@@ -138,7 +138,7 @@ function SizeSelectorInner({
         : format === "LETTER"
             ? (letterGroup?.sizes ?? []).map((size) => ({ size, label: size.US ?? size.title }))
             // formats are optional per size, so skip sizes that have no value for this format
-            : groupSizes.flatMap((size) => size[format] ? [{ size, label: size[format] as string }] : []);
+            : groupSizes.flatMap((size) => size[format]?.trim() ? [{ size, label: size[format] as string }] : []);
 
     const filtered = search.trim()
         ? sizesForFormat.filter((item) => item.label.toLowerCase().includes(search.toLowerCase()))
