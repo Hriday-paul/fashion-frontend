@@ -7,7 +7,7 @@ import Link from 'next/link';
 import FolowUnFolow from '@/app/(public)/member/[username]/_components/FolowUnFolow';
 import { Button } from '@/components/ui/button';
 import FolowerFolowing from '@/app/(public)/member/[username]/_components/FolowerFolowing';
-import { BadgeCheck, BookImage, Check, FileText, Heart, ImagePlus, Link as LLink } from 'lucide-react';
+import { BadgeCheck, BookImage, Check, FileText, Heart, ImagePlus, Link as LLink, Pencil } from 'lucide-react';
 import { countries } from '@/utils/constant';
 import fb from "@/assets/icons/facebook.png"
 import wb from "@/assets/icons/web-logo.png"
@@ -19,7 +19,7 @@ import Flag from '@/components/shared/Flag';
 import { defaultImg } from '@/utils/defaultImg';
 import { DonationFromProfile } from './DonationFromProfile';
 import DonationsRaisedDialog from '@/components/shared/Modal/Donation/DonationsRaisedDialog';
-import userBannerPlaceholder from "@/assets/banner/user-placeholder.png";
+import ProfileBanner from '@/components/shared/UserProfile/ProfileBanner';
 import CharityGallery from './CharityGallery';
 import ExpandableText from '@/components/shared/ExpandableText';
 import { CharityOrgOverviewDonationMoney } from '../(profile)/overview/_components/CharityOverviewDonation'
@@ -67,26 +67,16 @@ function CharityProfile1({ user }: { user: User }) {
 
     const emptySocialLinks = socialLinks.length === 0;
 
-    const bannerSrc = userData?.charityThumbnail?.url?.trim() ? userData.charityThumbnail.url : userBannerPlaceholder;
-    const isPlaceholder = bannerSrc === userBannerPlaceholder;
-
     const iscurrentUser = user?.data?.isCurrentUser;
 
     return (
         <div className='pt-5'>
             {/* Profile Banner */}
-            <div className="relative w-full h-44 sm:h-56 md:h-64 lg:h-72 rounded-2xl overflow-hidden bg-muted mb-6">
-                <Image
-                    src={bannerSrc}
-                    alt={`${userData?.userName || "Charity"} banner`}
-                    fill
-                    priority
-                    quality={100}
-                    unoptimized={isPlaceholder}
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 1200px, 1400px"
-                    className="object-cover"
-                />
-            </div>
+            <ProfileBanner
+                url={userData?.charityThumbnail?.url}
+                alt={`${userData?.userName || "Charity"} banner`}
+                editable={user?.data?.isCurrentUser}
+            />
 
             {/* Profile Header Section */}
             <div className='flex flex-col lg:flex-row lg:justify-between items-start lg:items-center gap-5'>
@@ -198,7 +188,11 @@ function CharityProfile1({ user }: { user: User }) {
                     </div>
                 </div>
 
-                {!user?.data?.isCurrentUser && <div className="w-full flex flex-col justify-start lg:justify-end items-start lg:items-end gap-y-3">
+                {user?.data?.isCurrentUser ? <div className="w-full flex justify-start lg:justify-end">
+                    <Button asChild className="text-white font-semibold px-6 rounded-none w-full sm:w-auto">
+                        <Link href="/profile/edit"><Pencil className="size-4" /> Edit Profile</Link>
+                    </Button>
+                </div> : <div className="w-full flex flex-col justify-start lg:justify-end items-start lg:items-end gap-y-3">
                     <FolowUnFolow isFolow={user?.data?.isfolowing} memberId={userData?.id} />
                     <div className='lg:w-auto w-full'>
                         <DonationFromProfile charity={user?.data?.user}>

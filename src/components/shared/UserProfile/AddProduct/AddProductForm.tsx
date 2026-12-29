@@ -132,10 +132,10 @@ export default function AddProductForm() {
   const sellingAddress = addressResponse?.data?.sellingAddress;
   const hasAddress = Boolean(
     sellingAddress &&
-      (sellingAddress.address1?.trim() ||
-        sellingAddress.city?.trim() ||
-        sellingAddress.zip_code?.trim() ||
-        sellingAddress.full_name?.trim())
+    (sellingAddress.address1?.trim() ||
+      sellingAddress.city?.trim() ||
+      sellingAddress.zip_code?.trim() ||
+      sellingAddress.full_name?.trim())
   );
 
   useEffect(() => {
@@ -320,14 +320,23 @@ export default function AddProductForm() {
       setOpenSuccessDialog(true);
       // router.push("/")
     } catch (error: any) {
-      toast.error(error?.message || "An error occurred while uploading the product.");
+      const code = error?.data?.err?.code ?? error?.data?.code;
+
+      //if error for phone verification = 1002
+      if (code == 1002) {
+        router.push(`/phone-verify?next=/sell`)
+      } else {
+
+        toast.error(error?.message || "An error occurred while uploading the product.");
+
+      }
+
     }
   }
 
   const watchedPrice = form.watch("price");
   const watchedDiscount = form.watch("discountPct");
   const watchedDonation = form.watch("donation_percent");
-
 
   return (
     <div className="md:space-y-6 space-y-3 max-w-2xl mx-auto">
@@ -685,7 +694,7 @@ export default function AddProductForm() {
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent className="rounded-none p-0">
-                                
+
                                 {Array.from({ length: 20 }, (_, i) => (i + 1) * 5).map((item) => (
                                   <SelectItem
                                     value={item.toString()}

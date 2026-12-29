@@ -10,7 +10,7 @@ import Link from 'next/link';
 import FolowUnFolow from '@/app/(public)/member/[username]/_components/FolowUnFolow';
 import { Button } from '@/components/ui/button';
 import FolowerFolowing from '@/app/(public)/member/[username]/_components/FolowerFolowing';
-import { BadgeCheck, Check, Heart, Shirt } from 'lucide-react';
+import { BadgeCheck, Check, Heart, Pencil, Shirt } from 'lucide-react';
 import { countries } from '@/utils/constant';
 import Flag from '../Flag';
 import CountrySellNotAvaialbleAlert from './CountrySellNotAvaialbleAlert';
@@ -19,10 +19,9 @@ import wb from "@/assets/icons/web-logo.png"
 import insta from "@/assets/icons/instagram.png"
 import tw from "@/assets/icons/twitter.png"
 import Image from 'next/image';
-import { useCurrency } from '@/hooks/useCurrency';
 import { DonationFromProfile } from '@/app/(public)/member/[username]/_components/DonationFromProfile';
 import DonationsRaisedDialog from '../Modal/Donation/DonationsRaisedDialog';
-import userBannerPlaceholder from "@/assets/banner/user-placeholder.png";
+import ProfileBanner from './ProfileBanner';
 import ClothesDonationDialog from '../Modal/clothesDonation/ClothesDonationDialog';
 import FormatCurrency from '../FormatCurrency';
 
@@ -47,8 +46,6 @@ type User = {
 
 export default function SellerProfile({ user, isCharity, isCharityShop }: { user: User, isCharity: boolean, isCharityShop: boolean }) {
 
-  const { formatGbp: format } = useCurrency();
-
   const userData = user?.data?.user;
 
   if (!userData) {
@@ -70,25 +67,16 @@ export default function SellerProfile({ user, isCharity, isCharityShop }: { user
   // banner is only for charity, charity shop and eco-friendly store (charityThumbnail)
   const role = userData?.auth?.role;
   const showBanner = role === UserRole.CHARITABLE_ORGANIZATION || role === UserRole.CHARITY_SHOP || role === UserRole.ECO_FRIENDLY_STORE;
-  const bannerSrc = userData?.charityThumbnail?.url?.trim() ? userData.charityThumbnail.url : userBannerPlaceholder;
-  const isPlaceholder = bannerSrc === userBannerPlaceholder;
 
   return (
     <div className='pt-5'>
 
       {/* Profile Banner */}
-      {showBanner && <div className="relative w-full h-44 sm:h-56 md:h-64 lg:h-72 rounded-2xl overflow-hidden bg-muted mb-6">
-        <Image
-          src={bannerSrc}
-          alt={`${userData?.userName || "User"} banner`}
-          fill
-          priority
-          quality={100}
-          unoptimized={isPlaceholder}
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 1200px, 1400px"
-          className="object-cover"
-        />
-      </div>}
+      {showBanner && <ProfileBanner
+        url={userData?.charityThumbnail?.url}
+        alt={`${userData?.userName || "User"} banner`}
+        editable={user?.data?.isCurrentUser}
+      />}
 
       {!isCharity ? <>
         {/* Profile Header Section */}
@@ -228,7 +216,11 @@ export default function SellerProfile({ user, isCharity, isCharityShop }: { user
             </div>
           </div>
 
-          {!user?.data?.isCurrentUser && (
+          {user?.data?.isCurrentUser ? (
+            <Button asChild className="text-white font-medium px-6 rounded-sm w-full sm:w-auto shrink-0">
+              <Link href="/profile/edit"><Pencil className="size-3" /> Edit Profile</Link>
+            </Button>
+          ) : (
             isCharityShop ? (
               <div className="w-full sm:w-auto grid grid-cols-1 sm:flex sm:flex-row sm:items-center lg:grid lg:grid-cols-2 lg:w-72 xl:w-80 gap-2 sm:gap-2.5 shrink-0">
                 <FolowUnFolow

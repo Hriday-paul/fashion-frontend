@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const optionalUrl = z
+export const optionalUrl = z
     .string()
     .optional()
     .or(z.literal(""))

@@ -28,6 +28,7 @@ import { useAppDispatch } from "@/redux/hooks";
 import { setUser } from "@/redux/features/authSlice";
 import { setAuthCookie } from "@/lib/Actions/Auth.action";
 import { takeAuthCallback } from "@/lib/authCallback";
+import { CONTACT_STEP_ROLES } from "@/lib/authRoutes";
 
 const RESEND_SECONDS = 60;
 
@@ -165,7 +166,11 @@ const VerifyOtpForm = () => {
           }
           sessionStorage.setItem("signupRole", resolvedRole);
           toast.success("OTP verified! Please complete your verification details.");
-          router.push(`/sign-up/${encodeRole}/finish`);
+          router.push(
+            CONTACT_STEP_ROLES.includes(resolvedRole)
+              ? `/sign-up/${encodeRole}/contact`
+              : `/sign-up/${encodeRole}/finish`
+          );
         } else {
           sessionStorage.removeItem("signupRole");
           toast.success("OTP verified successfully! Please login.");

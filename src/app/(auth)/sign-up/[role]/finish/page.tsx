@@ -1,6 +1,6 @@
 import React from "react";
 import Container from "@/components/shared/Container";
-import AuthFinishContainer from "@/app/(auth)/auth-finish/_components/AuthFinishContainer";
+import AuthFinishContainer from "./_components/AuthFinishContainer";
 import { roleOptions } from "@/data/dummyData.tsx/userRoleData";
 import { notFound, redirect } from "next/navigation";
 import { UserRole } from "@/types";

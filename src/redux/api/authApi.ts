@@ -55,6 +55,11 @@ const authApi = baseApi.injectEndpoints({
         method: "POST",
         body: data,
       }),
+      // the backend returns the token itself as `data`
+      transformResponse: (res: { success: boolean; message?: string; data: string | { token: string } }) => ({
+        ...res,
+        data: typeof res.data === "string" ? { token: res.data } : res.data,
+      }),
     }),
     login: builder.mutation<{ data: { user: IUser, accessToken: string, refreshToken: string } }, {}>({
       query: (data) => ({
@@ -98,6 +103,18 @@ const authApi = baseApi.injectEndpoints({
         body: data,
       }),
     }),
+    // authorised by the signUpToken that baseApi sends in the `token` header
+    submitAuthContact: builder.mutation<
+      { success: boolean; message?: string; data?: any },
+      { phone: string; address: string; website?: string }
+    >({
+      query: (data) => ({
+        url: "/auth/contact",
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: [tagTypes.user],
+    }),
     finishAuth: builder.mutation<
       { success: boolean; message?: string; data?: any },
       { formData: FormData; token?: string }
@@ -125,5 +142,6 @@ export const {
   useCheckUsernameMutation,
   useVerifyPhoneOtpMutation,
   useResendPhoneOtpMutation,
+  useSubmitAuthContactMutation,
   useFinishAuthMutation,
 } = authApi;

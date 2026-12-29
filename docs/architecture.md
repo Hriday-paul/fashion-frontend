@@ -18,7 +18,7 @@ Path alias: `@/*` → `src/*`.
 ```
 src/
   app/                 Routes (App Router), grouped by route group
-    (auth)/            sign-in, sign-up/[role], verify-otp, forget/set password, auth-finish
+    (auth)/            sign-in, sign-up/[role] (+ contact, finish), verify-otp, forget/set password
     (public)/          shop, product pages, member/[username], checkout, blogs, help, ...
     (profile)/profile/ logged-in dashboard: sell, purchase, earnings, donation, assisted-sell, ...
     (private)/         inbox, assisted-seller
@@ -48,7 +48,7 @@ Page-specific components live next to their page in `_components/` (a few older 
 
 ## Routing and access control
 
-`src/middleware.ts` only runs for the paths in its `matcher`: `/profile/*`, `/sell/*`, `/favourites`, `/notifications`, `/inbox`, `/checkout/*`, `/shopping-cart`, `/assisted-seller`. If the `fashion-access-token` cookie is missing it redirects to `/sign-in?callbackUrl=<original path>`. `src/lib/authRoutes.ts` lists the auth pages that are exempt from that redirect.
+`src/middleware.ts` only runs for the paths in its `matcher`: `/profile/*`, `/sell/*`, `/favourites`, `/notifications`, `/inbox`, `/checkout/*`, `/shopping-cart`, `/assisted-seller`, `/phone-verify`. If the `fashion-access-token` cookie is missing it redirects to `/sign-in?callbackUrl=<original path>`. `src/lib/authRoutes.ts` lists the auth pages that are exempt from that redirect.
 
 To protect a new route, add it to the `matcher`. Middleware only checks that a token cookie exists; it does not validate it or check roles.
 

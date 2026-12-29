@@ -23,10 +23,10 @@ Next.js App Router. Folders in parentheses are **route groups**: they organise c
 
 | Group | URLs | Contents |
 |---|---|---|
-| `(auth)` | `/sign-in`, `/sign-up/[role]`, `/verify-otp`, `/forget-password`, `/set-new-password`, `/auth-finish` | Authentication flows |
+| `(auth)` | `/sign-in`, `/sign-up/[role]`, `/sign-up/[role]/contact`, `/sign-up/[role]/finish`, `/verify-otp`, `/forget-password`, `/set-new-password` | Authentication flows |
 | `(public)` | `/shop`, `/member/[username]`, `/checkout/*`, `/blogs`, `/help`, `/favourites`, `/shopping-cart`, `/notifications`, `/sell`, `/all-charities`, `/order-tracking`, policy and about pages | Storefront and shopping |
 | `(profile)` | `/profile/*` | Logged-in dashboard: `sell`, `purchase`, `earnings`, `donation`, `donation-contribution`, `assisted-sell`, `address`, `badges`, `vacation-mode`, `edit`, `change-password` |
-| `(private)` | `/inbox`, `/assisted-seller` | Chat and assisted-seller area |
+| `(private)` | `/inbox`, `/assisted-seller`, `/phone-verify` | Chat, assisted-seller area and phone verification |
 
 Root files: `layout.tsx` (global providers, navbar, footer), `page.tsx` (home), `error.tsx`, `not-found.tsx`, `globals.css` (Tailwind v4 config and theme).
 

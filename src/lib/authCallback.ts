@@ -4,8 +4,9 @@
 const KEY = "authCallbackUrl";
 
 // only same-site paths, never "//host" or absolute URLs
-const isSafePath = (url: string | null | undefined): url is string =>
-  !!url && url.startsWith("/") && !url.startsWith("//") && !url.startsWith("/\\");
+export const isSafePath = (url: string | null | undefined): url is string =>
+  !!url && url.startsWith("/") && !url.startsWith("//") && !url.startsWith("/\\") &&
+  !/[\t\r\n]/.test(url); // browsers drop these, turning "/<tab>/host" into "//host"
 
 // saves the path, or clears an old one when there is none (or it isn't a safe path)
 export function saveAuthCallback(url: string | null | undefined) {

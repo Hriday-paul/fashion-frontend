@@ -202,7 +202,7 @@ export default function ImageEditorModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="p-0 gap-0 rounded-none max-w-4xl md:min-w-xl lg:min-w-2xl overflow-hidden bg-white border border-gray-200 shadow-2xl max-h-screen">
+      <DialogContent className="flex flex-col h-[min(720px,calc(100dvh-2rem))] p-0 gap-0 rounded-none max-w-4xl md:min-w-xl lg:min-w-2xl overflow-hidden bg-white border border-gray-200 shadow-2xl">
         {/* Custom Black & White Theme Styles for Jodit Image Editor */}
         <style
           dangerouslySetInnerHTML={{
@@ -369,19 +369,19 @@ export default function ImageEditorModal({
         />
 
         {/* Modal Header */}
-        <DialogHeader className="p-4 border-b border-gray-200 flex flex-row items-center justify-between">
+        <DialogHeader className="shrink-0 p-4 border-b border-gray-200 flex flex-row items-center justify-between">
           <DialogTitle className="text-base font-semibold text-gray-900 tracking-tight">
             Photo Editor
           </DialogTitle>
         </DialogHeader>
 
-        {/* Editor Mount Container */}
-        <div className="jodit-bw-wrapper relative w-full h-[520px] md:h-[600px] bg-white">
-          <div ref={setContainer} className="w-full h-full flex flex-col" />
+        {/* Editor Mount Container: takes the height left by header and footer, scrolls when that is too short */}
+        <div className="jodit-bw-wrapper relative w-full flex-1 min-h-0 overflow-y-auto bg-white">
+          <div ref={setContainer} className="w-full h-full min-h-[420px] flex flex-col" />
         </div>
 
         {/* Modal Footer */}
-        <div className="p-3 bg-white border-t border-gray-200 flex items-center justify-between">
+        <div className="shrink-0 p-3 bg-white border-t border-gray-200 flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}

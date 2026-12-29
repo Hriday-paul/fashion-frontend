@@ -21,6 +21,7 @@ const sellerRoutes: { route: string, role: UserRole[] }[] = [
       (role) => (role !== UserRole.ECO_FRIENDLY_STORE && role !== UserRole.CHARITY_SHOP))
   },
   { route: "/assisted-seller", role: SELLER_ROLES },
+  { route: "/phone-verify", role: Object.values(UserRole) },
 ];
 
 type DecodedToken = {
@@ -87,5 +88,6 @@ export const config = {
     "/checkout/:path*",
     "/shopping-cart",
     "/assisted-seller",
+    "/phone-verify",
   ],
 };

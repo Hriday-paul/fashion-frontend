@@ -38,7 +38,10 @@ function SelectAddress({
 
     control,
     setValue,
-    allowedCountries
+    allowedCountries,
+    label = "Street Address",
+    // keep the whole address in this one field, for forms without separate city/state/zip inputs
+    fullAddress = false
 }: any) {
     const [options, setOptions] = useState<{ value: string; label: string; placeId: string }[]>([]);
 
@@ -66,6 +69,8 @@ function SelectAddress({
 
     // Called on every keystroke — fetch autocomplete predictions
     const handleSearch = (value: string) => {
+        setValue("streetAddress", value);
+
         if (!value || value.length < 2) {
             setOptions([]);
             return;
@@ -99,11 +104,13 @@ function SelectAddress({
                 );
             }
         );
-        setValue("streetAddress", value);
     };
 
     // Called when user clicks a suggestion
-    const handleSelect = (placeId: string) => {
+    const handleSelect = (placeId: string | null) => {
+        // null when the input is cleared
+        if (!placeId) return;
+
         getServices();
 
         placesServiceRef.current!.getDetails(
@@ -116,6 +123,11 @@ function SelectAddress({
                     status !== google.maps.places.PlacesServiceStatus.OK ||
                     !place?.geometry?.location
                 ) return;
+
+                if (fullAddress) {
+                    if (place.formatted_address) setValue("streetAddress", place.formatted_address);
+                    return;
+                }
 
                 const getAddressComponent = (components: google.maps.GeocoderAddressComponent[], type: string, allowShortNames = false) => {
                     const comp = components.find(c => c.types.includes(type));
@@ -149,11 +161,17 @@ function SelectAddress({
             name="streetAddress"
             render={({ field }) => (
                 <FormItem>
-                    <FormLabel>Street Address</FormLabel>
+                    <FormLabel>{label}</FormLabel>
                     <FormControl>
                         <Combobox
                             items={options}
                             value={field.value || ""}
+                            // items are selected by place id: show the address text, never the raw id
+                            itemToStringLabel={(item: any) =>
+                                typeof item === "string"
+                                    ? options.find((o) => o.placeId === item)?.label ?? item
+                                    : item?.label ?? ""
+                            }
                             onValueChange={(placeId) => {
                                 handleSelect(placeId);
                             }}
