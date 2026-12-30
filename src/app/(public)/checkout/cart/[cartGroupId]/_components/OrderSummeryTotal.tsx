@@ -1,5 +1,6 @@
 "use client";
 import CheckoutTotal from "@/components/shared/CheckoutTotal";
+import ExtraDonationLabel from "@/components/shared/ExtraDonationLabel";
 import FormatCurrency from "@/components/shared/FormatCurrency";
 import { OrderSummeryType } from '@/types'
 import React from 'react'
@@ -48,10 +49,10 @@ function OrderSummeryTotal({ summery, cartGroupId }: { summery: OrderSummeryType
           <p className="font-medium"><FormatCurrency fixed estimate amount={cart?.total_shippingFee} decimals={2} /></p>
         </div> */}
 
-                <div className="flex justify-between ">
-                    <p className="text-gray-700">Extra Donation:</p>
+                {summery?.totalExtraDonation > 0 && <div className="flex justify-between ">
+                    <ExtraDonationLabel />
                     <p className="font-medium"><FormatCurrency fixed estimate amount={summery?.totalExtraDonation} decimals={2} /></p>
-                </div>
+                </div>}
 
                 {/* <div className="flex justify-between ">
             <p className="text-[#8A8A8A]">Extra Donation:</p>

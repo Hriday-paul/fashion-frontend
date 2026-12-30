@@ -19,6 +19,11 @@ function ProcessOrder({ cartGroupId, mode, haveAnyUnavailableItems }: { cartGrou
 
     const shippingcart = useSelector((state: RootState) => state.cart.carts?.find((cart) => cart?.cartGroupId === cartGroupId));
 
+    // Only the listing checkout sets this
+    const extraDonation = shippingcart?.extraDonation?.amount ? shippingcart.extraDonation : undefined;
+    // The backend shares the amount between all charities when none is sent, so don't allow an empty selection
+    const isCharityMissing = extraDonation?.charities.length === 0;
+
     const handleProcessOrder = async () => {
         if (!shippingcart || !shippingcart?.shipment) {
             setError("Please select a shipping service before proceeding.");
@@ -33,7 +38,8 @@ function ProcessOrder({ cartGroupId, mode, haveAnyUnavailableItems }: { cartGrou
                         productId: cartGroupId,
                         shipmentServiceId: shippingcart?.shipment?.serviceId,
                         allowedAuthentication: shippingcart?.allowedAuthentication,
-                        treeGiftCount: shippingcart?.treeCount
+                        treeGiftCount: shippingcart?.treeCount,
+                        ...(extraDonation && { extraDonation })
                     }
                 });
 
@@ -101,7 +107,7 @@ function ProcessOrder({ cartGroupId, mode, haveAnyUnavailableItems }: { cartGrou
             <Button
                 size="sm"
                 onClick={handleProcessOrder}
-                disabled={!shippingcart?.shipment?.serviceId || isLoading || haveAnyUnavailableItems}
+                disabled={!shippingcart?.shipment?.serviceId || isLoading || haveAnyUnavailableItems || isCharityMissing}
                 className="flex-1 py-6 cursor-pointer rounded-none w-full font-semibold text-lg bg-green-600 hover:bg-green-500 duration-200 transition-colors">
 
                 {isLoading ? <span className="loader" /> : (total != null && Number.isFinite(total) ? `Pay ${formatGbp(total, { decimals: total % 1 === 0 ? 0 : 2 })}` : "Proceed to Payment")}

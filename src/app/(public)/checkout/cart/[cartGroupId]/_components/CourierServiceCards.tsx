@@ -1,10 +1,12 @@
 "use client"
 import FormatCurrency from "@/components/shared/FormatCurrency";
-import { Label } from "@/components/ui/label"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { SelectContent, SelectTrigger } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import { addShipmentToCart } from "@/redux/features/cart.slice";
 import { RootState } from "@/redux/store";
 import { ICourierServiceRates } from "@/types";
+import { getCourierDetails } from "@/utils/courierDetails";
+import * as SelectPrimitive from "@radix-ui/react-select";
 import { Truck } from "lucide-react";
 import Image from 'next/image';
 import React from 'react'
@@ -21,29 +23,91 @@ function CourierServiceCards({ rates, cartGroupId }: { rates: ICourierServiceRat
     return <EmptyCourierServices />
   }
 
+  const sortedRates = [...rates].sort((a, b) => a.total_charge - b.total_charge);
+  const selectedRate = rates.find((rate) => rate?.courier_service?.id === selectedcartShipment?.serviceId);
+
+  const handleSelect = (serviceId: string) => {
+    const rate = rates.find((item) => item?.courier_service?.id === serviceId);
+    if (!rate) return;
+
+    dispatch(addShipmentToCart({
+      cartGroupId, shipment: {
+        serviceId,
+        shipment_charge_total: rate.total_charge,
+      }
+    }))
+  }
+
   return (
-    <RadioGroup defaultValue={selectedcartShipment?.serviceId || ""} className="grid grid-cols-2 gap-3">
-      {rates?.map((rate) => (
-        <Label key={rate?.courier_service?.id} onClick={() => {
-          dispatch(addShipmentToCart({
-            cartGroupId, shipment: {
-              serviceId: rate?.courier_service?.id,
-              shipment_charge_total: rate?.total_charge,
-            }
-          }))
-        }} htmlFor={rate?.courier_service?.id} className="border border-gray-300 rounded p-5 flex flex-col items-start cursor-pointer hover:bg-zinc-50 has-[[data-state=checked]]:border-primary">
-          <div className="flex justify-between items-center gap-3 w-full">
-            <Image src={rate?.courier_service?.logo} alt={rate?.courier_service?.name} width={100} height={100} className='h-8 w-auto object-cover' />
-            <RadioGroupItem value={rate?.courier_service?.id} id={rate?.courier_service?.id} />
-          </div>
-          <p className="text-lg font-bold text-primary-black"><FormatCurrency fixed estimate amount={rate?.total_charge} decimals={2} /></p>
-          <p className="text-primary-black">{rate?.courier_service?.name}</p>
-          <p className="text-sm text-gray-600">
-            Delivery within {rate?.min_delivery_time} - {rate?.max_delivery_time} days
-          </p>
-        </Label>
-      ))}
-    </RadioGroup>
+    <SelectPrimitive.Root value={selectedRate?.courier_service?.id ?? ""} onValueChange={handleSelect}>
+      <SelectTrigger
+        aria-label="Delivery service"
+        className="w-full data-[size=default]:h-auto min-h-12 gap-3 rounded-md border-gray-300 bg-white px-3 py-2.5 text-left text-base whitespace-normal shadow-none cursor-pointer focus-visible:ring-0 focus-visible:border-[#1b2a6b] data-[state=open]:border-[#1b2a6b] [&[data-state=open]>svg:last-child]:rotate-180"
+      >
+        {selectedRate ? <CourierRow rate={selectedRate} /> : <span className="flex items-center gap-3 text-gray-700">
+          <Truck className="size-5 text-[#1b2a6b]" />
+          Select a delivery service
+        </span>}
+      </SelectTrigger>
+
+      <SelectContent className="w-(--radix-select-trigger-width) max-h-[min(28rem,var(--radix-select-content-available-height))] rounded-md border-gray-300">
+        {sortedRates.map((rate) => (
+          <SelectPrimitive.Item
+            key={rate?.courier_service?.id}
+            value={rate?.courier_service?.id}
+            textValue={rate?.courier_service?.name}
+            className="group mb-1 last:mb-0 flex w-full items-center gap-3 rounded-md border border-gray-200 bg-white px-3 py-2.5 cursor-pointer outline-none data-[highlighted]:bg-zinc-50 data-[state=checked]:border-[#1b2a6b] data-[state=checked]:bg-blue-50"
+          >
+            <SelectPrimitive.ItemText asChild>
+              <CourierRow rate={rate} />
+            </SelectPrimitive.ItemText>
+            <span
+              aria-hidden="true"
+              className="flex size-5 shrink-0 items-center justify-center rounded-full border border-gray-400 group-data-[state=checked]:border-[#1b2a6b] group-data-[state=checked]:bg-[#1b2a6b]"
+            >
+              <span className="size-2 rounded-full bg-white" />
+            </span>
+          </SelectPrimitive.Item>
+        ))}
+      </SelectContent>
+    </SelectPrimitive.Root>
+  )
+}
+
+// logo, service, delivery time and price; used in the list and for the selected value
+const CourierRow = ({ rate, ...props }: { rate: ICourierServiceRates } & React.ComponentProps<"span">) => {
+  const { company, service, parcel } = getCourierDetails(rate?.courier_service);
+  const { min_delivery_time: min, max_delivery_time: max } = rate;
+  const days = min === max ? `${max} ${max === 1 ? "day" : "days"}` : `${min} - ${max} days`;
+
+  const deliveryTime = (className: string) => (
+    <span className={cn("items-center gap-1.5 whitespace-nowrap rounded bg-blue-50 px-2 py-1 text-xs font-medium text-[#1b2a6b]", className)}>
+      <Truck className="size-4 text-[#1b2a6b]" />
+      {days}
+    </span>
+  );
+
+  return (
+    <span {...props} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+      <span className="flex h-9 w-14 sm:w-20 shrink-0 items-center justify-center">
+        {rate?.courier_service?.logo
+          ? <Image src={rate.courier_service.logo} alt="" width={100} height={100} className="max-h-9 w-auto max-w-full object-contain" />
+          : <Truck className="size-6 text-gray-500" />}
+      </span>
+
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+        <span className="text-sm font-bold text-primary-black">{company}</span>
+        {service && <span className="text-xs text-gray-700">{service}</span>}
+        {parcel && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] text-gray-700">{parcel}</span>}
+        {deliveryTime("mt-1 inline-flex sm:hidden")}
+      </span>
+
+      {deliveryTime("hidden sm:inline-flex")}
+
+      <span className="shrink-0 text-right text-base sm:text-lg font-bold text-primary-black sm:min-w-20">
+        <FormatCurrency fixed estimate amount={rate?.total_charge} decimals={2} />
+      </span>
+    </span>
   )
 }
 

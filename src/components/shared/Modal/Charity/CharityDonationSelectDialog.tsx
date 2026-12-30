@@ -284,7 +284,7 @@ export function CharityDonationSelectDialog({
             {loading ? (
               <span className="loader" />
             ) : buyMode === "cart" ? (
-              "Continue to Cart"
+              "Add to Cart"
             ) : (
               "Continue to Checkout"
             )}

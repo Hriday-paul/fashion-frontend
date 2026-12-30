@@ -142,7 +142,7 @@ const ProductDetails = ({ product }: { product: IProductWithUser }) => {
           <Eye size={20} />
           <p className="text-base font-medium">View Only</p>
         </div>
-        <p className="text-sm text-gray-800 mt-1">Charaties/Charaty Shops, Eco-Friendly Stores & you can just view this listing but cannot make purchases.</p>
+        <p className="text-sm text-gray-800 mt-1">Charities, Charity Shops and Eco-Friendly Stores can view this listing but cannot make purchases.</p>
       </div> : <ActionButtons product={product}></ActionButtons>}
 
       {/* ========================= seller details ========================= */}

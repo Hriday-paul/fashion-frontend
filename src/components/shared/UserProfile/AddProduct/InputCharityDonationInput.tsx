@@ -251,11 +251,14 @@ export default function InputCharityDonationInput({
   form,
   name = "charities",
   charities,
+  showRequired = false,
 }: {
   form: any;
   /** Name of the form field holding the array of selected charity ids */
   name?: string;
   charities: IUser[];
+  /** Show the required mark next to the label */
+  showRequired?: boolean;
 }) {
   return (
     <FormField
@@ -263,7 +266,7 @@ export default function InputCharityDonationInput({
       name={name}
       render={({ field }) => (
         <FormItem className="w-full">
-          <FormLabel>Charity</FormLabel>
+          <FormLabel>Charity {showRequired && <span className="text-red-500">*</span>}</FormLabel>
           <FormControl>
             <CharityMultiSelect
               charities={charities}

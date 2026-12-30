@@ -1,6 +1,6 @@
 "use client";
 import GbpInput from "@/components/shared/GbpInput";
-import React, { useMemo } from "react";
+import React, { useMemo, useRef } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useState, useEffect, useCallback } from "react";
@@ -80,12 +80,16 @@ const ImageEditorModal = dynamic(() => import("../../ImageEditorModal"), {
 
 const MAX_PHOTOS = 8;
 const INPUT_ID = "photo-uploader-input";
+const NO_DONATION = "none"; // a select item cannot have an empty value
 
 export default function AddProductForm() {
   const router = useRouter();
   const [createdProductId, setCreatedProductId] = useState<string | null>(null);
   const [images, setImages] = useState<File[]>([]);
   const [showCustomPicker, setShowCustomPicker] = useState(false);
+  // changing this key remounts the fields, which clears text typed but not yet applied (tags, searches)
+  const [formKey, setFormKey] = useState(0);
+  const isListedRef = useRef(false);
 
   const [openSuccessDialog, setOpenSuccessDialog] = useState(false);
 
@@ -120,7 +124,8 @@ export default function AddProductForm() {
   // const [uploadProduct, { isLoading }] = useCreateProductMutation();
 
   const isCharityShop = user?.auth?.role === role.CHARITY_SHOP;
-  const required_donation = !(user?.auth?.role == role.ECO_FRIENDLY_STORE || isCharityShop);
+  const isEcoStore = user?.auth?.role === role.ECO_FRIENDLY_STORE;
+  const required_donation = !(isEcoStore || isCharityShop);
 
   const productSchema = useMemo(() => buildProductSchema(required_donation), [required_donation]);
 
@@ -264,7 +269,14 @@ export default function AddProductForm() {
     }
   }, [createdProductId, router]);
 
+  // the form is already reset once the product is listed
   const handleAddAnother = useCallback(() => {
+    setCreatedProductId(null);
+    setOpenSuccessDialog(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  const resetForm = () => {
     form.reset({
       ...productFormDefaultValues,
       shippingAddress: hasAddress ? "available" : "",
@@ -272,12 +284,8 @@ export default function AddProductForm() {
     setImages([]);
     setSelectedCategory(null);
     setShowCustomPicker(false);
-    setCreatedProductId(null);
-    setOpenSuccessDialog(false);
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  }, [form, hasAddress]);
+    setFormKey((key) => key + 1);
+  };
 
   // ===================================== submitting error ===============================
   const onError = (errors: any) => {
@@ -320,11 +328,7 @@ export default function AddProductForm() {
         (typeof res?.data === "string" ? res.data : null);
 
       setCreatedProductId(newId || null);
-      form.reset({
-        ...productFormDefaultValues,
-        shippingAddress: hasAddress ? "available" : "",
-      });
-      setImages([]);
+      isListedRef.current = true;
       setOpenSuccessDialog(true);
       // router.push("/")
     } catch (error: any) {
@@ -342,9 +346,31 @@ export default function AddProductForm() {
     }
   }
 
+  // reset only after handleSubmit has finished: it marks the form as submitted at the end,
+  // which would undo part of a reset done inside onSubmit
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    isListedRef.current = false;
+    await form.handleSubmit(onSubmit, onError)(e);
+    if (isListedRef.current) resetForm();
+  };
+
   const watchedPrice = form.watch("price");
   const watchedDiscount = form.watch("discountPct");
   const watchedDonation = form.watch("donation_percent");
+  const watchedCharities = form.watch("charities");
+
+  // percent and charity depend on each other, so after a failed submit recheck both when either changes
+  useEffect(() => {
+    if (form.formState.isSubmitted) form.trigger(["donation_percent", "charities"]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watchedDonation, watchedCharities]);
+
+  const handleDonationChange = (value: string) => {
+    const percent = value === NO_DONATION ? "" : value;
+    // without a donation there is no charity to donate to
+    if (!percent) form.setValue("charities", [], { shouldDirty: true });
+    form.setValue("donation_percent", percent, { shouldDirty: true });
+  };
 
   return (
     <div className="md:space-y-6 space-y-3 max-w-2xl mx-auto">
@@ -359,7 +385,8 @@ export default function AddProductForm() {
 
       <Form {...form}>
         <form
-          onSubmit={form.handleSubmit(onSubmit, onError)}
+          key={formKey}
+          onSubmit={handleFormSubmit}
           className="md:space-y-10 space-y-6"
         >
           {/* ===================================== Product Images ===============================*/}
@@ -505,7 +532,7 @@ export default function AddProductForm() {
               </FormItem>
             </div>
 
-            <div className="grid grid-cols-2 md:gap-x-4 gap-x-2 items-start">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
 
               <FormField
                 control={form.control}
@@ -548,12 +575,13 @@ export default function AddProductForm() {
                       onValueChange={(value) => {
                         if (value === "custom") {
                           setShowCustomPicker(true);
+                          field.onChange("#000000"); // the colour the picker starts on
                         } else {
                           setShowCustomPicker(false);
                           field.onChange(value);
                         }
                       }}
-                      defaultValue={field.value}
+                      value={showCustomPicker ? "custom" : field.value}
                     >
                       <FormControl>
                         <SelectTrigger className="bg-white border-gray-200 rounded shadow-none focus-visible:border-primary-black focus-visible:ring-0 focus:ring-0 focus:border focus-within:border-primary-black text-base py-5 px-3 w-full cursor-pointer">
@@ -625,7 +653,7 @@ export default function AddProductForm() {
                     <FormLabel>Condition</FormLabel>
                     <Select
                       onValueChange={field.onChange}
-                      defaultValue={field.value}
+                      value={field.value}
                     >
                       <FormControl>
                         <SelectTrigger className="bg-white border-[#e1e1e1] rounded shadow-none focus-visible:ring-0 focus:ring-0 focus:border focus-visible:border-primary-black !text-base !py-5 px-3 w-full cursor-pointer focus-within:border-primary-black">
@@ -662,7 +690,7 @@ export default function AddProductForm() {
                       <div className="flex flex-row gap-x-0.5 items-center">
                         <p className="text-lg lg:text-2xl font-bold text-gray-900">Donation</p>
 
-                        <DonationAbout />
+                        <DonationAbout isEcoStore={isEcoStore} />
 
                       </div>
                       <>
@@ -702,13 +730,19 @@ export default function AddProductForm() {
                         <FormItem>
                           <FormLabel>Donation Percent (%)</FormLabel>
                           <div className="flex items-center bg-white border border-[#e1e1e1] rounded focus-within:border-primary-black">
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <Select onValueChange={handleDonationChange} value={field.value ?? ""}>
                               <FormControl>
                                 <SelectTrigger className="flex-1 border-0 shadow-none rounded focus-visible:ring-0 focus:ring-0 !text-base !py-5 px-3 cursor-pointer">
                                   <SelectValue placeholder="Select Donation Percent" />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent className="rounded-none p-0">
+
+                                {!required_donation && (
+                                  <SelectItem value={NO_DONATION} className="rounded-none cursor-pointer">
+                                    No donation
+                                  </SelectItem>
+                                )}
 
                                 {Array.from({ length: 20 }, (_, i) => (i + 1) * 5).map((item) => (
                                   <SelectItem
@@ -731,7 +765,7 @@ export default function AddProductForm() {
                       )}
                     />
 
-                    <InputCharityDonationInput charities={charitiesData?.data || []} form={form} name="charities" />
+                    <InputCharityDonationInput charities={charitiesData?.data || []} form={form} name="charities" showRequired={!required_donation && Boolean(watchedDonation)} />
 
                   </div>
 
@@ -753,7 +787,7 @@ export default function AddProductForm() {
                         <FormControl>
                           <RadioGroup
                             onValueChange={(value) => field.onChange(value === "true")}
-                            defaultValue={field.value ? "true" : "false"}
+                            value={field.value ? "true" : "false"}
                             className="flex flex-col md:space-y-1"
                           >
                             <div className="flex items-center space-x-2">

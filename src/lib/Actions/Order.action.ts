@@ -45,7 +45,7 @@ export const makeOfferOrder = async ({ payload }: { payload: { cartGroupId: stri
     }
 }
 
-export const makeListingOrder = async ({ payload }: { payload: { productId: string, shipmentServiceId: string, treeGiftCount: number, allowedAuthentication: boolean } }) => {
+export const makeListingOrder = async ({ payload }: { payload: { productId: string, shipmentServiceId: string, treeGiftCount: number, allowedAuthentication: boolean, extraDonation?: { amount: number, charities?: string[] | null } | null } }) => {
     try {
         const res = await serverQueryWithReauth({ payload, endPoint: `/orders/listing`, method: "POST" });
 

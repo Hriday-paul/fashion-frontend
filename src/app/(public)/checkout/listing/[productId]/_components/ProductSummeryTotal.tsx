@@ -1,5 +1,6 @@
 "use client";
 import CheckoutTotal from "@/components/shared/CheckoutTotal";
+import ExtraDonationLabel from "@/components/shared/ExtraDonationLabel";
 import FormatCurrency from "@/components/shared/FormatCurrency";
 import { OrderSummeryType } from '@/types'
 import React from 'react'
@@ -10,16 +11,18 @@ import {
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
 
-function ProductSummeryTotal({ summery, cartGroupId }: { summery: OrderSummeryType, cartGroupId: string }) {
+function ProductSummeryTotal({ summery, cartGroupId, hasCharities }: { summery: OrderSummeryType, cartGroupId: string, hasCharities: boolean }) {
 
     const shippingCart = useSelector((state: RootState) => state?.cart?.carts).find((cart) => cart?.cartGroupId === cartGroupId);
 
     const treeGiftCost = shippingCart?.treeCostTotal || 0;
     const authenticationCost = shippingCart?.allowedAuthentication ? 15 : 0;
 
+    const extraDonation = hasCharities ? (shippingCart?.extraDonation?.amount || 0) : 0;
+
     const shippingCost = shippingCart?.shipment?.shipment_charge_total || 0;
 
-    const totalCost = summery?.subTotal + shippingCost + treeGiftCost + authenticationCost + summery?.serviceFeeCost;
+    const totalCost = summery?.subTotal + shippingCost + treeGiftCost + authenticationCost + extraDonation + summery?.serviceFeeCost;
 
     return (
         <CardContent>
@@ -52,6 +55,11 @@ function ProductSummeryTotal({ summery, cartGroupId }: { summery: OrderSummeryTy
                     <p className="text-gray-700">Gift Trees:</p>
                     <p className="font-medium"><FormatCurrency fixed estimate amount={treeGiftCost} decimals={2} /></p>
                 </div>
+
+                {hasCharities && <div className="flex justify-between ">
+                    <ExtraDonationLabel canChooseCharities />
+                    <p className="font-medium"><FormatCurrency fixed estimate amount={extraDonation} decimals={2} /></p>
+                </div>}
 
                 {shippingCost > 0 && <div className="flex justify-between ">
                     <p className="text-gray-700 flex flex-row gap-x-1 items-center">Shipping

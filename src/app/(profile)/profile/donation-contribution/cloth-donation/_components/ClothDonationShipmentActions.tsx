@@ -194,13 +194,13 @@ export default function ClothDonationShipmentActions({
                       )}
                     >
                       <div className="flex justify-between items-center gap-3 w-full mb-1">
-                        <Image
-                          src={rate?.courier_service?.logo}
+                        {rate?.courier_service?.logo ? <Image
+                          src={rate.courier_service.logo}
                           alt={rate?.courier_service?.name || "Courier"}
                           width={100}
                           height={100}
                           className="h-8 w-auto object-cover"
-                        />
+                        /> : <Truck className="size-6 text-gray-500" />}
                         {isThisPaying && (
                           <div className="w-5 aspect-square rounded-full border-[2px] border-primary-black border-r-gray-400 animate-spin" />
                         )}

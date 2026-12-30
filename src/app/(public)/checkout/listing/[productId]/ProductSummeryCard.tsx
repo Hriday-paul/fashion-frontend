@@ -7,11 +7,11 @@ import { Suspense } from "react";
 import { OrderSummeryType } from "@/types";
 import GetProductDetails from "@/lib/services/ProductDetails";
 import { IProductWithUser } from "@/app/(public)/shop/[productId]/_components/ProductDetails/ProductDetails";
+import ExtraDonationCard from "./_components/ExtraDonationCard";
 import ProductSummeryTotal from "./_components/ProductSummeryTotal";
 import AuthenticationCard from "../../cart/[cartGroupId]/_components/AuthenticationCard";
 import DonationCard from "../../cart/[cartGroupId]/_components/DonationCard";
 import ProcessOrder from "../../cart/[cartGroupId]/_components/ProcessOrder";
-
 
 const ProductSummaryCard = ({ productId }: { productId: string }) => {
 
@@ -43,6 +43,9 @@ const SummaryOverview = async ({ summeryPromise, offerId }: { summeryPromise: Pr
 
     const details = data?.data;
 
+    // Without charities there is nobody to receive an extra donation
+    const hasCharities = details?.charities?.length > 0;
+
     const totalSummery: OrderSummeryType = {
         itemTotal: details?.finalPrice,
         bundleDiscountAmount: 0,
@@ -62,10 +65,14 @@ const SummaryOverview = async ({ summeryPromise, offerId }: { summeryPromise: Pr
                         Total Order Summary
                     </CardTitle>
                 </CardHeader>
-                <ProductSummeryTotal summery={totalSummery} cartGroupId={offerId} />
+                <ProductSummeryTotal summery={totalSummery} cartGroupId={offerId} hasCharities={hasCharities} />
             </Card>
 
             <AuthenticationCard cartGroupId={offerId} />
+
+            {hasCharities && (
+                <ExtraDonationCard productId={offerId} charities={details.charities} />
+            )}
 
             <DonationCard cartGroupId={offerId} />
 

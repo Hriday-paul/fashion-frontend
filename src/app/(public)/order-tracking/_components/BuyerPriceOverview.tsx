@@ -2,7 +2,7 @@
 
 import FormatCurrency from "@/components/shared/FormatCurrency";
 import React from "react";
-import { IOrder } from "@/types";
+import { IOrder, PaymentStatus } from "@/types";
 import { Receipt } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -24,7 +24,7 @@ export function BuyerPriceOverview({ order }: BuyerPriceOverviewProps) {
         </div>
         {order?.payment?.status && (
           <Badge variant="outline" className="text-[10px] font-medium border-neutral-300 text-neutral-800 rounded-none">
-            {order.payment.status}
+            {order.payment.status === PaymentStatus.SUCCESSED ? "Paid" : order.payment.status}
           </Badge>
         )}
       </div>

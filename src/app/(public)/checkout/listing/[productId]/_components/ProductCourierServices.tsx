@@ -5,7 +5,6 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
-import { Truck } from 'lucide-react';
 import { getProductShippingRates } from '@/lib/services/Cartprods';
 import { ICourierServiceRates } from '@/types';
 import CourierServiceCards, { EmptyCourierServices } from '../../../cart/[cartGroupId]/_components/CourierServiceCards';
@@ -18,10 +17,10 @@ function ProductCourierServices({ productId }: { productId: string }) {
     return (
         <Card className=" hover:border hover:border-primary-color/50 duration-300 text-black h-fit rounded-none gap-3">
             <CardHeader className="mb-0">
-                <CardTitle className="font-semibold text-lg flex flex-row items-center gap-2">
-                    <Truck />
-                    Shipping & Courier Services
+                <CardTitle className="font-semibold text-lg">
+                    Delivery Service
                 </CardTitle>
+                <p className="text-sm text-gray-600">Choose a shipping option for this item.</p>
             </CardHeader>
 
             <CardContent className="pt-0">

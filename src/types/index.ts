@@ -539,7 +539,7 @@ export interface ICourierServiceRates {
   total_charge: number,
   min_delivery_time: number,
   max_delivery_time: number,
-  courier_service: { name: string, logo: string, id: string }
+  courier_service: { name: string, umbrella_name?: string | null, logo: string | null, id: string }
 }[]
 
 export type OrderSummeryType = {

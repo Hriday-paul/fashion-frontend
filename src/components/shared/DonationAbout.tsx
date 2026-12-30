@@ -13,18 +13,28 @@ const steps = [
     "The donation will be deducted from your sale proceeds once the item is sold.",
 ];
 
-function DonationAbout() {
+// isEcoStore: donating is optional for Eco-Friendly Stores, so they get their own message
+function DonationAbout({ isEcoStore = false }: { isEcoStore?: boolean }) {
     return (
         <Popover>
             <PopoverTrigger asChild>
                 <button
                     type="button"
+                    aria-label="About charity donations"
                     className={cn("bg-primary-white py-1.5 px-1.5 flex justify-center items-center gap-x-1 rounded-full cursor-pointer group duration-500 md:text-base text-sm")}>
                     <Info size={16} className="text-gray-600" />
                 </button>
             </PopoverTrigger>
             <PopoverContent className="xs:w-sm sm:w-md">
-                <div>
+                {isEcoStore ? <div className="flex items-start gap-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50">
+                        <HandHeart className="h-6 w-6 text-emerald-800" strokeWidth={1.75} />
+                    </div>
+                    <p className="text-sm leading-snug text-slate-700">
+                        As an Eco-Friendly Store, donating to charity is optional. You can choose to
+                        donate a percentage of your sale to a charity of your choice.
+                    </p>
+                </div> : <div>
                     <div className="flex items-start gap-4">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50">
                             <HandHeart className="h-6 w-6 text-emerald-800" strokeWidth={1.75} />
@@ -67,7 +77,7 @@ function DonationAbout() {
                             </p>
                         </div>
                     </div>
-                </div>
+                </div>}
             </PopoverContent>
         </Popover>
     )
