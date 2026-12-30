@@ -75,6 +75,7 @@ export interface ICharityRaisedStats {
   directDonationraised: number;
   extraDonationRaised: number;
   sellDonationRaised: number;
+  clothDonationRaised : number;
   totalRaised: number;
 }
 
@@ -325,6 +326,20 @@ const donationApi = baseApi.injectEndpoints({
       }),
     }),
 
+    getClothDonationRaised: builder.query<
+      {
+        message: string;
+        data: { data: IClothDonation[]; meta: IMeta };
+      },
+      { userName: string; page?: number; limit?: number; status?: TClothDonationStatus }
+    >({
+      query: ({ userName, ...params }) => ({
+        url: `/cloth-donations/raised/${userName}`,
+        method: "GET",
+        params: params || undefined,
+      }),
+    }),
+
     getMemberDirectDonationsRaised: builder.query<
       {
         message: string;
@@ -385,6 +400,8 @@ export const {
   useGetClothDonationShippingLabelMutation,
   useGetMemberSellDonationsRaisedQuery,
   useLazyGetMemberSellDonationsRaisedQuery,
+  useGetClothDonationRaisedQuery,
+  useLazyGetClothDonationRaisedQuery,
   useGetMemberDirectDonationsRaisedQuery,
   useLazyGetMemberDirectDonationsRaisedQuery,
   useGetMemberExtraDonationsRaisedQuery,

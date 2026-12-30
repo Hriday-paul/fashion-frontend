@@ -191,6 +191,7 @@ export default function SellerProfile({ user, isCharity, isCharityShop }: { user
               {(isCharityShop || isCharity) && (
                 <DonationsRaisedDialog
                   userName={userData?.userName}
+                  role={userData?.auth?.role}
                   charityName={
                     `${userData?.fname || ""} ${userData?.lname || ""}`.trim() ||
                     userData?.userName

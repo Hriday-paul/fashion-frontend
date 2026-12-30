@@ -49,7 +49,7 @@ import BrandSelector from "./Brand/Brandselector";
 import MaterialSelector from "./Material/MaterialSelector";
 import { getFirstErrorMessage } from "@/utils/modifyFormError";
 import { toast } from "sonner";
-import { useGetCharitiesQuery, useUserAddressesQuery } from "@/redux/api/userApi";
+import { useGetCharitiesQuery, useSellCountryAvailabilityQuery, useUserAddressesQuery } from "@/redux/api/userApi";
 import { formattedData } from "./utils";
 import Image from "next/image";
 import { useGetSizeGroupsQuery } from "@/redux/api/size.api";
@@ -70,6 +70,7 @@ import { SuccessModal } from "../../Modal/SuccessModal";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import CountrySellNotAvaialbleAlert from "../CountrySellNotAvaialbleAlert";
 import DonationAbout from "../../DonationAbout";
 import DonationPrivacyAbout from "../../DonationPrivacyAbout";
 
@@ -127,6 +128,13 @@ export default function AddProductForm() {
     resolver: zodResolver(productSchema),
     defaultValues: productFormDefaultValues,
   });
+
+  // =============================== sell availability by country =============================
+  // refetch on mount: the user may have just changed their country
+  const { data: sellAvailability, isSuccess: isAvailabilityLoaded, isFetching: isAvailabilityFetching } =
+    useSellCountryAvailabilityQuery(undefined, { refetchOnMountOrArgChange: true });
+  const isCountryNotSupported =
+    isAvailabilityLoaded && !isAvailabilityFetching && sellAvailability?.data === null;
 
   const { data: addressResponse, isLoading: isAddressLoading } = useUserAddressesQuery();
   const sellingAddress = addressResponse?.data?.sellingAddress;
@@ -341,6 +349,13 @@ export default function AddProductForm() {
   return (
     <div className="md:space-y-6 space-y-3 max-w-2xl mx-auto">
       <h2 className="text-2xl lg:text-3xl font-bold mt-3 md:mt-4 lg:mt-5 py-3 lg:py-4 border-b border-gray-200 text-gray-800">List An Item</h2>
+
+      {isCountryNotSupported && (
+        <CountrySellNotAvaialbleAlert
+          title="Selling is coming soon to your country 🌍"
+          message="You can still shop from UK sellers. We’ll let you know when selling becomes available in your country."
+        />
+      )}
 
       <Form {...form}>
         <form

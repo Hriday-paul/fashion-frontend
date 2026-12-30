@@ -248,6 +248,14 @@ export const returnsPolicy = [
     label: "Returns accepted – 14 days",
     value: "14"
   },
+  {
+    label: "Returns accepted – 30 days",
+    value: "30"
+  },
+  {
+    label: "No Returns accepted",
+    value: "0"
+  },
 ];
 
 export const careInstructionsOptions = [

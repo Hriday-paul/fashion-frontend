@@ -14,19 +14,25 @@ import DonationRaisedStats, { TabType } from "./DonationRaisedStats";
 import SellDonationRaisedList from "./SellDonationRaisedList";
 import DirectDonationRaisedList from "./DirectDonationRaisedList";
 import ExtraDonationRaisedList from "./ExtraDonationRaisedList";
+import ClothDonationRaisedList from "./ClothDonationRaisedList";
+import { UserRole } from "@/types";
 
 interface DonationsRaisedDialogProps {
   userName: string;
   charityName?: string;
+  role?: string;
   children: React.ReactNode;
 }
 
 export default function DonationsRaisedDialog({
   userName,
   charityName,
+  role,
   children,
 }: DonationsRaisedDialogProps) {
   const [open, setOpen] = useState(false);
+  // only charity shops receive clothes
+  const isCharityShop = role === UserRole.CHARITY_SHOP;
   const [activeTab, setActiveTab] = useState<TabType>("sell");
 
   const { data: statsResponse } = useGetCharityRaisedStatsQuery(userName, {
@@ -60,6 +66,7 @@ export default function DonationsRaisedDialog({
               userName={userName}
               activeTab={activeTab}
               onTabChange={setActiveTab}
+              showCloth={isCharityShop}
             />
 
             {/* Tab Contents */}
@@ -78,6 +85,12 @@ export default function DonationsRaisedDialog({
               )}
               {activeTab === "extra" && (
                 <ExtraDonationRaisedList
+                  userName={userName}
+                  onItemClick={() => setOpen(false)}
+                />
+              )}
+              {isCharityShop && activeTab === "cloth" && (
+                <ClothDonationRaisedList
                   userName={userName}
                   onItemClick={() => setOpen(false)}
                 />

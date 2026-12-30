@@ -5,6 +5,7 @@ import ActionButtons from "../ActionButtons";
 import SellerDetails from "../SellerDetails";
 import { CheckIcon } from "@/icons";
 import ProductDetailsHeader from "./ProductDetailsHeader";
+import ReturnsBadge from "./ReturnsBadge";
 import DisplayLargeDescriptionText from "@/components/shared/DisplayLargeDescriptionText";
 import { IProduct, ISizeGroupItem, IUser, UserRole } from "@/types";
 import Sizechart from "../dialog/Sizechart";
@@ -118,10 +119,10 @@ const ProductDetails = ({ product }: { product: IProductWithUser }) => {
           <p>UK Standard Shipping (3–5 working days)</p>
         </div> */}
         {/* =============== Returns Policy =============== */}
-        {/* <div className="flex md:gap-x-8 gap-x-4 items-center">
-          <h2 className="w-[120px] flex-shrink-0 ">Returns Policy:</h2>
-          <p>Returns accepted – {product?.return_window} days </p>
-        </div> */}
+        {product?.return_window != null && <div className="flex md:gap-x-8 gap-x-4 items-center">
+          <h2 className="w-30 shrink-0">Returns:</h2>
+          <ReturnsBadge returnWindow={product.return_window} />
+        </div>}
         {/* ======== alert section ============= */}
         <div className="flex gap-x-2 bg-primary-green/10 px-2 py-1 w-fit rounded">
           <CheckIcon />

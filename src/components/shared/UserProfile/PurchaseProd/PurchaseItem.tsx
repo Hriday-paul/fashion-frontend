@@ -35,11 +35,19 @@ import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import CancelReasonView from '../Sale-Product/CancelReasonView';
 import CancelOrderForm from '../Sale-Product/CancelOrderForm';
 import PurchaseAction from './PurchaseAction';
+import ReturnRequestDialog from './ReturnRequestDialog';
+import { getItemReturnStatus } from '@/utils/returnWindow';
 
 function PurchaseItem({ order }: { order: IOrder }) {
 
     const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(new Set());
     const [isCancelling, setIsCancelling] = useState(false)
+
+    // on a completed order the checkboxes select items to return, before that items to cancel
+    const isCompleted = order?.status === OrderStatus.COMPLETED;
+    const selectedReturnItems = order?.items?.filter(
+        (item) => selectedItemIds.has(item.id) && getItemReturnStatus(order, item)?.canReturn
+    ) ?? [];
 
     const billingDetails = order?.billingDetails;
 
@@ -117,7 +125,17 @@ function PurchaseItem({ order }: { order: IOrder }) {
                     <p className="text-primary-black text-base font-medium">USD <FormatCurrency fixed amount={order?.totalPrice} decimals={2} /></p>
                 </div>
 
-                {selectedItemIds.size > 0 && (
+                {selectedReturnItems.length > 0 && (
+                    <div className="mt-2">
+                        <ReturnRequestDialog
+                            order={order}
+                            items={selectedReturnItems}
+                            onSuccess={() => setSelectedItemIds(new Set())}
+                        />
+                    </div>
+                )}
+
+                {!isCompleted && selectedItemIds.size > 0 && (
                     <div className="mt-2">
 
                         <AlertDialog>
@@ -152,10 +170,15 @@ function PurchaseItem({ order }: { order: IOrder }) {
                 )}
 
                 <ul className="mt-4 space-y-3">
-                    {order?.items.map((item) => (
-                        <li key={item.id} className="flex gap-4">
+                    {order?.items.map((item) => {
+                        const returnStatus = getItemReturnStatus(order, item);
+                        const isSelectable = isCompleted
+                            ? returnStatus?.canReturn
+                            : !item?.isCancelled && item?.buyerRequestCancel == "NOT_REQUESTED";
 
-                            {(!item?.isCancelled && item?.buyerRequestCancel == "NOT_REQUESTED") && <Checkbox
+                        return <li key={item.id} className="flex gap-4">
+
+                            {isSelectable && <Checkbox
                                 id={`row-${item.id}-checkbox`}
                                 name={`row-${item.id}-checkbox`}
                                 checked={selectedItemIds.has(item.id)}
@@ -230,10 +253,18 @@ function PurchaseItem({ order }: { order: IOrder }) {
 
                                                     <></>
                                     }
+
+                                    {item?.returnItem && <Badge variant={"outline"} className={"rounded-none text-orange-500 border-orange-500 text-xs"}>
+                                        Return Requested
+                                    </Badge>}
+
+                                    {returnStatus && <p className={cn("text-xs", returnStatus.canReturn ? "text-green-700" : "text-muted-foreground")}>
+                                        {returnStatus.label}
+                                    </p>}
                                 </div>
                             </div>
                         </li>
-                    ))}
+                    })}
                 </ul>
             </div>
 

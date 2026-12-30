@@ -169,6 +169,7 @@ function CharityProfile1({ user }: { user: User }) {
 
                         <DonationsRaisedDialog
                             userName={userData?.userName}
+                            role={userData?.auth?.role}
                             charityName={
                                 `${userData?.fname || ""} ${userData?.lname || ""}`.trim() ||
                                 userData?.userName

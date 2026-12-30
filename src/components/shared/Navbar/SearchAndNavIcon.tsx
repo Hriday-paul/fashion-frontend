@@ -21,12 +21,14 @@ const SearchAndNavIcon = () => {
 
   const haveAccessCart = user?.auth?.role ? BUYER_ROLES.includes(user?.auth?.role) : false;
 
+  const notCharity = user?.auth?.role != UserRole.CHARITABLE_ORGANIZATION;
+
   return (
     <div className="flex flex-row items-center gap-x-1">
 
-      <div className="mr-2">
+      {notCharity && <div className="mr-2">
         <MessageDropDown />
-      </div>
+      </div>}
 
       {<WishListDropDown />}
 

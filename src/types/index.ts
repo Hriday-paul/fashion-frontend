@@ -585,6 +585,7 @@ export interface IOrder {
 
   billingDetails: IBillingDetails, //destination address
   createdAt: Date,
+  completedAt?: string | null,
 
   extraDonation: number,
   allowedAuthentication: boolean,
@@ -660,6 +661,17 @@ export interface IOrderItem {
   // for attach photo or videos as reason
   cancelEvidences: { url: string, key: string, id: string }[]
 
+  // set once a return was requested for this item
+  returnItem?: { id: string, returnId: string } | null
+}
+
+export enum ReturnReason {
+  NOT_AS_DESCRIBED = "NOT_AS_DESCRIBED",
+  DAMAGED_ON_ARRIVAL = "DAMAGED_ON_ARRIVAL",
+  WRONG_SIZE = "WRONG_SIZE",
+  WRONG_ITEM = "WRONG_ITEM",
+  CHANGED_MIND = "CHANGED_MIND",
+  OTHER = "OTHER",
 }
 
 export enum CancelledBy {

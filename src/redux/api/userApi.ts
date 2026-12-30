@@ -82,6 +82,14 @@ const userApi = baseApi.injectEndpoints({
             }),
         }),
 
+        // data is null when selling isn't supported in the user's country
+        sellCountryAvailability: builder.query<{ data: { id: string; name: string; code: string } | null }, void>({
+            query: () => ({
+                url: "/users/sell-country-availability",
+                method: "GET",
+            }),
+        }),
+
         sellerBundleTiers: builder.query<{ data: { tiers: IBandleTier[] } }, { username: string }>({
             query: ({ username }) => ({
                 url: `/users/bundle-discount-tiers/${username}`,
@@ -116,4 +124,4 @@ const userApi = baseApi.injectEndpoints({
     }),
 })
 
-export const { useGetCharitiesQuery, useDefaultBillingDetailsQuery, useUpdateBillingDetailsMutation, useSellerBundleTiersQuery, useUserAddressesQuery, useSellCountriesQuery, useGetUserByUsernameQuery, useLazyGetFolowingsQuery, useLazyGetFolowersQuery, useBalanceQuery, useAccountDataQuery, useConnectAccountMutation, useTransactionsQuery, useRequestWithdrawMutation } = userApi;
+export const { useGetCharitiesQuery, useDefaultBillingDetailsQuery, useUpdateBillingDetailsMutation, useSellerBundleTiersQuery, useUserAddressesQuery, useSellCountriesQuery, useSellCountryAvailabilityQuery, useGetUserByUsernameQuery, useLazyGetFolowingsQuery, useLazyGetFolowersQuery, useBalanceQuery, useAccountDataQuery, useConnectAccountMutation, useTransactionsQuery, useRequestWithdrawMutation } = userApi;
