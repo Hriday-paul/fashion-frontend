@@ -1,4 +1,5 @@
 "use client"
+import Alert from '@/components/ui/Alert'
 import { Button } from '@/components/ui/button'
 import { makeListingOrder, makeOfferOrder, makeOrder } from '@/lib/Actions/Order.action';
 import { RootState } from '@/redux/store';
@@ -29,6 +30,7 @@ function ProcessOrder({ cartGroupId, mode, haveAnyUnavailableItems }: { cartGrou
             setError("Please select a shipping service before proceeding.");
             return;
         }
+        setError(null);
         setIsLoading(true);
         try {
 
@@ -90,19 +92,13 @@ function ProcessOrder({ cartGroupId, mode, haveAnyUnavailableItems }: { cartGrou
 
     return (
         <>
-            {error && (
-                <div className="rounded px-3 py-2">
-                    <p className="text-base text-red-600">{error}</p>
-                </div>
-            )}
+            <Alert type="error" show={Boolean(error)} message={error || ""} />
 
-            {
-                haveAnyUnavailableItems && (
-                    <div className="rounded px-3 py-2">
-                        <p className="text-base text-red-600">Some items in your {mode} are sold out or unavailable.</p>
-                    </div>
-                )
-            }
+            <Alert
+                type="error"
+                show={haveAnyUnavailableItems}
+                message={mode === "listing" ? "This item is sold out or unavailable." : `Some items in your ${mode} are sold out or unavailable.`}
+            />
 
             <Button
                 size="sm"

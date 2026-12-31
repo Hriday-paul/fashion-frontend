@@ -10,7 +10,8 @@ export const metadata = {
   description: "Sell your products with Fashion!",
 }
 
-export default async function SellProductPage() {
+export default async function SellProductPage({ searchParams }: { searchParams: Promise<{ draft?: string }> }) {
+  const { draft } = await searchParams;
   const profile = await GetMyProfile() as { data: IUser };
 
   // Charity accounts cannot sell, even via a direct link.
@@ -20,7 +21,8 @@ export default async function SellProductPage() {
 
   return (
     <Container>
-      <AddProductForm />
+      {/* the key starts a fresh form whenever another draft is opened */}
+      <AddProductForm key={draft ?? "new"} draftId={draft} />
     </Container>
   );
 }

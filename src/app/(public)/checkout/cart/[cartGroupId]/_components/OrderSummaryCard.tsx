@@ -3,16 +3,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getCartSummary } from "@/lib/services/Cartprods";
+import { getCartSummary, getCheckoutItems } from "@/lib/services/Cartprods";
 import { Suspense } from "react";
 import DonationCard from "./DonationCard";
 import AuthenticationCard from "./AuthenticationCard";
-import { OrderSummeryType } from "@/types";
+import { ICartGroup, OrderSummeryType } from "@/types";
+import { getSellerDonation } from "@/utils/sellerDonation";
 import OrderSummeryTotal from "./OrderSummeryTotal";
 import ProcessOrder from "./ProcessOrder";
 
 const OrderSummaryCard = ({ cartGroupId }: { cartGroupId: string }) => {
-  const summeryPromise = getCartSummary({ cartGroupId });
+  const summeryPromise = Promise.all([getCartSummary({ cartGroupId }), getCheckoutItems(cartGroupId)]);
 
   return (
     <>
@@ -34,11 +35,16 @@ const OrderSummaryCard = ({ cartGroupId }: { cartGroupId: string }) => {
 
 export default OrderSummaryCard;
 
-const SummaryOverview = async ({ summeryPromise, cartGroupId }: { summeryPromise: Promise<{ data: OrderSummeryType }>, cartGroupId: string }) => {
+const SummaryOverview = async ({ summeryPromise, cartGroupId }: { summeryPromise: Promise<[{ data: OrderSummeryType }, { data: ICartGroup }]>, cartGroupId: string }) => {
 
-  const data = await summeryPromise;
+  const [data, cart] = await summeryPromise;
 
   const summery = data?.data;
+
+  const sellerDonation = getSellerDonation(
+    cart?.data?.items?.map((item) => item?.product) ?? [],
+    (summery?.itemTotal || 0) - (summery?.bundleDiscountAmount || 0)
+  );
 
   return (
     <>
@@ -48,7 +54,7 @@ const SummaryOverview = async ({ summeryPromise, cartGroupId }: { summeryPromise
             Total Order Summary
           </CardTitle>
         </CardHeader>
-        <OrderSummeryTotal summery={summery} cartGroupId={cartGroupId} />
+        <OrderSummeryTotal summery={summery} cartGroupId={cartGroupId} sellerDonation={sellerDonation} />
       </Card>
 
       <AuthenticationCard cartGroupId={cartGroupId} />

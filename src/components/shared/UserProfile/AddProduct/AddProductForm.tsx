@@ -43,7 +43,7 @@ import { cn } from "@/lib/utils";
 import { TagInput } from "./FormComponent/TagInput";
 import InputCharityDonationInput from "./InputCharityDonationInput";
 import { useGetCategoryQuery } from "@/redux/api/categoryApi";
-import CategorySelector, { Category } from "./Categories/CategorySelector";
+import CategorySelector, { Category, findAncestors } from "./Categories/CategorySelector";
 import SizeSelector from "./Size/Sizeselector";
 import BrandSelector from "./Brand/Brandselector";
 import MaterialSelector from "./Material/MaterialSelector";
@@ -73,6 +73,8 @@ import { useRouter } from "next/navigation";
 import CountrySellNotAvaialbleAlert from "../CountrySellNotAvaialbleAlert";
 import DonationAbout from "../../DonationAbout";
 import DonationPrivacyAbout from "../../DonationPrivacyAbout";
+import ContinueWithDraft from "../../Drafts/ContinueWithDraft";
+import { hasFilledValues, useDraftImages, useDrafts } from "@/hooks/useDrafts";
 
 const ImageEditorModal = dynamic(() => import("../../ImageEditorModal"), {
   ssr: false,
@@ -82,11 +84,23 @@ const MAX_PHOTOS = 8;
 const INPUT_ID = "photo-uploader-input";
 const NO_DONATION = "none"; // a select item cannot have an empty value
 
-export default function AddProductForm() {
+export default function AddProductForm({ draftId }: { draftId?: string }) {
   const router = useRouter();
+
+  // ======================= draft ===========================
+  const { drafts, save: saveDraft, remove: removeDraft } = useDrafts("SELL");
+  // the draft this form was opened with; the page remounts the form when the link changes
+  const [draft] = useState(() => drafts.find((item) => item.id === draftId));
+  const [isDraftMissing] = useState(Boolean(draftId) && !draft);
+  // cleared once the draft is listed, so the next save creates a new draft
+  const [activeDraftId, setActiveDraftId] = useState(draft?.id);
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
+
   const [createdProductId, setCreatedProductId] = useState<string | null>(null);
   const [images, setImages] = useState<File[]>([]);
-  const [showCustomPicker, setShowCustomPicker] = useState(false);
+  const [showCustomPicker, setShowCustomPicker] = useState(
+    String(draft?.values.color ?? "").startsWith("#")
+  );
   // changing this key remounts the fields, which clears text typed but not yet applied (tags, searches)
   const [formKey, setFormKey] = useState(0);
   const isListedRef = useRef(false);
@@ -105,7 +119,9 @@ export default function AddProductForm() {
 
   // ======================= category ===========================
   const { data: categoriesData } = useGetCategoryQuery(undefined);
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(
+    draft?.category ? { ...draft.category, parentId: null, children: [] } : null
+  );
   // ======================= category size ===========================
   const { data: sizeData } = useGetSizeGroupsQuery({ categoryId: selectedCategory?.id }, {
     skip: !selectedCategory
@@ -131,8 +147,13 @@ export default function AddProductForm() {
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
-    defaultValues: productFormDefaultValues,
+    // the address is not part of a draft: it is always checked again
+    defaultValues: { ...productFormDefaultValues, ...draft?.values, shippingAddress: "" },
   });
+
+  const isLoadingDraftImages = useDraftImages(draft, (files) =>
+    setImages((prev) => [...files, ...prev].slice(0, MAX_PHOTOS))
+  );
 
   // =============================== sell availability by country =============================
   // refetch on mount: the user may have just changed their country
@@ -273,8 +294,12 @@ export default function AddProductForm() {
   const handleAddAnother = useCallback(() => {
     setCreatedProductId(null);
     setOpenSuccessDialog(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+    if (draftId) {
+      router.replace("/sell"); // the listed draft no longer exists
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [draftId, router]);
 
   const resetForm = () => {
     form.reset({
@@ -285,6 +310,39 @@ export default function AddProductForm() {
     setSelectedCategory(null);
     setShowCustomPicker(false);
     setFormKey((key) => key + 1);
+  };
+
+  // ===================================== save as draft ===============================
+  const hasInput = () =>
+    images.length > 0 || hasFilledValues(form.getValues(), productFormDefaultValues, ["shippingAddress"]);
+
+  // no validation here: a draft can be incomplete
+  const handleSaveDraft = async () => {
+    if (!hasInput()) {
+      toast.error("Fill in at least one field to save a draft");
+      return;
+    }
+
+    setIsSavingDraft(true);
+    try {
+      const values = { ...form.getValues(), shippingAddress: "" };
+      // the top category and the selected one, e.g. "Men · Shoes"
+      const topCategory = selectedCategory && findAncestors(categories, selectedCategory.id)?.[0];
+
+      await saveDraft({
+        id: activeDraftId,
+        title: values.title?.trim() || "Untitled item",
+        subtitle: [topCategory?.name, selectedCategory?.name].filter(Boolean).join(" · "),
+        values,
+        category: selectedCategory && { id: selectedCategory.id, name: selectedCategory.name },
+        images,
+      });
+      toast.success("Draft saved");
+      router.push("/profile/drafts");
+    } catch (error: any) {
+      toast.error(error?.message || "The draft could not be saved.");
+      setIsSavingDraft(false);
+    }
   };
 
   // ===================================== submitting error ===============================
@@ -329,6 +387,10 @@ export default function AddProductForm() {
 
       setCreatedProductId(newId || null);
       isListedRef.current = true;
+      if (activeDraftId) {
+        removeDraft(activeDraftId);
+        setActiveDraftId(undefined);
+      }
       setOpenSuccessDialog(true);
       // router.push("/")
     } catch (error: any) {
@@ -381,6 +443,10 @@ export default function AddProductForm() {
           title="Selling is coming soon to your country 🌍"
           message="You can still shop from UK sellers. We’ll let you know when selling becomes available in your country."
         />
+      )}
+
+      {(!draftId || isDraftMissing) && (
+        <ContinueWithDraft drafts={drafts} path="/sell" isDraftMissing={isDraftMissing} hasInput={hasInput} />
       )}
 
       <Form {...form}>
@@ -1053,7 +1119,16 @@ export default function AddProductForm() {
 
 
           <div className="flex gap-4">
-            <Button disabled={isLoading} type="submit" variant={"default"} className="flex-1 group cursor-pointer rounded-none py-6">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleSaveDraft}
+              disabled={isLoading || isSavingDraft || isLoadingDraftImages}
+              className="flex-1 cursor-pointer rounded py-6 border-primary-black"
+            >
+              {isSavingDraft ? <span className="loaderDark" /> : "Save as Draft"}
+            </Button>
+            <Button disabled={isLoading || isSavingDraft || isLoadingDraftImages} type="submit" variant={"default"} className="flex-1 group cursor-pointer rounded py-6">
               {isLoading ? <span className="loader" /> : "Ready to Submit"}
             </Button>
           </div>

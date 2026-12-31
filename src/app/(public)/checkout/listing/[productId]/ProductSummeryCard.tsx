@@ -5,6 +5,7 @@ import {
 } from "@/components/ui/card";
 import { Suspense } from "react";
 import { OrderSummeryType } from "@/types";
+import { getSellerDonation } from "@/utils/sellerDonation";
 import GetProductDetails from "@/lib/services/ProductDetails";
 import { IProductWithUser } from "@/app/(public)/shop/[productId]/_components/ProductDetails/ProductDetails";
 import ExtraDonationCard from "./_components/ExtraDonationCard";
@@ -57,6 +58,8 @@ const SummaryOverview = async ({ summeryPromise, offerId }: { summeryPromise: Pr
         totalExtraDonation: 0,
     }
 
+    const sellerDonation = details ? getSellerDonation([details], details.finalPrice) : 0;
+
     return (
         <>
             <Card className=" hover:border hover:border-primary-color/50 duration-300 text-black h-fit rounded-none">
@@ -65,7 +68,7 @@ const SummaryOverview = async ({ summeryPromise, offerId }: { summeryPromise: Pr
                         Total Order Summary
                     </CardTitle>
                 </CardHeader>
-                <ProductSummeryTotal summery={totalSummery} cartGroupId={offerId} hasCharities={hasCharities} />
+                <ProductSummeryTotal summery={totalSummery} cartGroupId={offerId} hasCharities={hasCharities} sellerDonation={sellerDonation} />
             </Card>
 
             <AuthenticationCard cartGroupId={offerId} />

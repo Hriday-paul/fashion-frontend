@@ -34,6 +34,8 @@ import DonationPrivacyAbout from "@/components/shared/DonationPrivacyAbout";
 import DonationAbout from "@/components/shared/DonationAbout";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import ContinueWithDraft from "@/components/shared/Drafts/ContinueWithDraft";
+import { hasFilledValues, useDraftImages, useDrafts } from "@/hooks/useDrafts";
 
 const ImageEditorModal = dynamic(() => import("@/components/shared/ImageEditorModal"), {
   ssr: false,
@@ -46,8 +48,8 @@ export const formSchema = z.object({
   itemsTitle: z.string({ required_error: "Item title is required." }).min(1, {
     message: "Item title is required.",
   }),
-  itemsCount: z.string({ required_error: "Item count is required." }).refine((val) => !isNaN(Number(val)) && Number(val) > 1, {
-    message: "Item count must be a valid positive number greater than 1.",
+  itemsCount: z.string({ required_error: "Item count is required." }).refine((val) => !isNaN(Number(val)) && Number(val) >= 1, {
+    message: "Item count must be a valid positive number",
   }),
 
   images: z.array(z.string()).min(1, "At least 1 image is required"),
@@ -113,7 +115,14 @@ const CharityFormSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>
 
-export function AssistedSellerForm() {
+export function AssistedSellerForm({ draftId }: { draftId?: string }) {
+  // ======================= draft ===========================
+  const { drafts, save: saveDraft, remove: removeDraft } = useDrafts("ASSISTED");
+  // the draft this form was opened with; the page remounts the form when the link changes
+  const [draft] = useState(() => drafts.find((item) => item.id === draftId));
+  const [isDraftMissing] = useState(Boolean(draftId) && !draft);
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
+
   const { data: charitiesData } = useGetCharitiesQuery();
   const user = useSelector((state: RootState) => state.auth.user);
   const { symbol } = useCurrency();
@@ -152,18 +161,25 @@ export function AssistedSellerForm() {
     }
   );
 
+  const emptyValues: Partial<FormValues> = {
+    charities: [],
+    donationPct: required_Charity ? "5" : "0",
+    images: [],
+    donationAnonymous: true,
+    priceType: "MARKET_PRICE",
+    email: user?.email || "",
+    contactNumber: user?.phone || "",
+  };
+
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      charities: [],
-      donationPct: required_Charity ? "5" : "0",
-      images: [],
-      donationAnonymous: true,
-      priceType: "MARKET_PRICE",
-      email: user?.email || "",
-      contactNumber: user?.phone || "",
-    },
+    defaultValues: { ...emptyValues, ...draft?.values },
   })
+
+  const isLoadingDraftImages = useDraftImages(draft, (files) => {
+    setImages(files);
+    form.setValue("images", files.map((f) => f.name));
+  });
 
   useEffect(() => {
     if (user?.email && !form.getValues("email")) {
@@ -173,6 +189,36 @@ export function AssistedSellerForm() {
       form.setValue("contactNumber", user.phone, { shouldValidate: true });
     }
   }, [user?.email, user?.phone, form]);
+
+  const hasInput = () => images.length > 0 || hasFilledValues(form.getValues(), emptyValues, ["images"]);
+
+  // no validation here: a draft can be incomplete
+  const handleSaveDraft = async () => {
+    if (!hasInput()) {
+      toast.error("Fill in at least one field to save a draft");
+      return;
+    }
+
+    setIsSavingDraft(true);
+    try {
+      const values = form.getValues();
+      const count = Number(values.itemsCount);
+
+      await saveDraft({
+        id: draft?.id,
+        title: values.itemsTitle?.trim() || "Untitled request",
+        subtitle: count > 0 ? `${count} ${count === 1 ? "item" : "items"}` : "",
+        // the form keeps only the photo names here; the photos are saved separately
+        values: { ...values, images: [] },
+        images,
+      });
+      toast.success("Draft saved");
+      router.push("/profile/drafts?tab=assisted");
+    } catch (err: any) {
+      toast.error(err?.message || "The draft could not be saved.");
+      setIsSavingDraft(false);
+    }
+  };
 
   const onError = (errors: any) => {
     const firstErrorMessage = getFirstErrorMessage(errors);
@@ -201,16 +247,10 @@ export function AssistedSellerForm() {
         throw new Error(res.message);
       }
 
+      if (draft) removeDraft(draft.id);
+
       //reset the form and uploaded images
-      form.reset({
-        charities: [],
-        donationPct: required_Charity ? "5" : "0",
-        images: [],
-        donationAnonymous: true,
-        priceType: "MARKET_PRICE",
-        email: user?.email || "",
-        contactNumber: user?.phone || "",
-      });
+      form.reset(emptyValues);
       setImages([]);
 
       router.push(`/profile/assisted-sell`)
@@ -327,6 +367,10 @@ export function AssistedSellerForm() {
         <h1 className="text-3xl font-bold mb-2">Assited Sell</h1>
         <p className="text-muted-foreground">Complete the form below to submit items for our assisted seller service. <Link href="/help/assisted-seller" className="font-medium text-blue-600 underline underline-offset-2 hover:text-blue-700">Learn more about assisted selling</Link>.</p>
       </div>
+
+      {(!draftId || isDraftMissing) && (
+        <ContinueWithDraft drafts={drafts} path="/assisted-seller" isDraftMissing={isDraftMissing} hasInput={hasInput} />
+      )}
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit, onError)} className="space-y-6">
@@ -833,9 +877,20 @@ export function AssistedSellerForm() {
             </div>
           )}
 
-          <Button disabled={form?.formState?.isSubmitting} type="submit" variant={"default"} className="flex-1 group cursor-pointer rounded-none py-5 w-full">
-            {form?.formState?.isSubmitting ? <span className="loader" /> : "Ready to Submit"}
-          </Button>
+          <div className="flex gap-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleSaveDraft}
+              disabled={form?.formState?.isSubmitting || isSavingDraft || isLoadingDraftImages}
+              className="flex-1 cursor-pointer rounded-none py-5 border-primary-black"
+            >
+              {isSavingDraft ? <span className="loaderDark" /> : "Save as Draft"}
+            </Button>
+            <Button disabled={form?.formState?.isSubmitting || isSavingDraft || isLoadingDraftImages} type="submit" variant={"default"} className="flex-1 group cursor-pointer rounded-none py-5">
+              {form?.formState?.isSubmitting ? <span className="loader" /> : "Ready to Submit"}
+            </Button>
+          </div>
 
         </form>
       </Form>

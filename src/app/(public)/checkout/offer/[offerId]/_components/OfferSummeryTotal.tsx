@@ -1,6 +1,7 @@
 "use client";
 import CheckoutTotal from "@/components/shared/CheckoutTotal";
 import FormatCurrency from "@/components/shared/FormatCurrency";
+import SellerDonationNote from "@/components/shared/SellerDonationNote";
 import { OrderSummeryType } from '@/types'
 import React from 'react'
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -10,7 +11,7 @@ import {
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store';
 
-function OfferSummeryTotal({ summery, cartGroupId }: { summery: OrderSummeryType, cartGroupId: string }) {
+function OfferSummeryTotal({ summery, cartGroupId, sellerDonation }: { summery: OrderSummeryType, cartGroupId: string, sellerDonation: number }) {
 
     const shippingCart = useSelector((state: RootState) => state?.cart?.carts).find((cart) => cart?.cartGroupId === cartGroupId);
 
@@ -70,6 +71,7 @@ function OfferSummeryTotal({ summery, cartGroupId }: { summery: OrderSummeryType
 
                 <hr />
                 <CheckoutTotal id={cartGroupId} total={totalCost} />
+                <SellerDonationNote amount={sellerDonation} />
             </div>
         </CardContent>
     )

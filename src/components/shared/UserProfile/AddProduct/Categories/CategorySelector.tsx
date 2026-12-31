@@ -40,7 +40,7 @@ function flattenCategories(
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function findAncestors(
+export function findAncestors(
   cats: Category[],
   targetId: string,
   path: Category[] = []

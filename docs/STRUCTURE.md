@@ -25,7 +25,7 @@ Next.js App Router. Folders in parentheses are **route groups**: they organise c
 |---|---|---|
 | `(auth)` | `/sign-in`, `/sign-up/[role]`, `/sign-up/[role]/contact`, `/sign-up/[role]/finish`, `/verify-otp`, `/forget-password`, `/set-new-password` | Authentication flows |
 | `(public)` | `/shop`, `/member/[username]`, `/checkout/*`, `/blogs`, `/help`, `/favourites`, `/shopping-cart`, `/notifications`, `/sell`, `/all-charities`, `/order-tracking`, policy and about pages | Storefront and shopping |
-| `(profile)` | `/profile/*` | Logged-in dashboard: `sell`, `purchase`, `earnings`, `donation`, `donation-contribution`, `assisted-sell`, `address`, `badges`, `vacation-mode`, `edit`, `change-password` |
+| `(profile)` | `/profile/*` | Logged-in dashboard: `sell`, `purchase`, `earnings`, `donation`, `donation-contribution`, `assisted-sell`, `drafts`, `address`, `badges`, `vacation-mode`, `edit`, `change-password` |
 | `(private)` | `/inbox`, `/assisted-seller`, `/phone-verify` | Chat, assisted-seller area and phone verification |
 
 Root files: `layout.tsx` (global providers, navbar, footer), `page.tsx` (home), `error.tsx`, `not-found.tsx`, `globals.css` (Tailwind v4 config and theme).
@@ -59,9 +59,9 @@ Rule of thumb: used by one page → that page's `_components/`; used by several 
 
 | Path | Purpose |
 |---|---|
-| `store.ts` | Store setup; `auth` and `rate` are persisted to localStorage |
+| `store.ts` | Store setup; `auth`, `rate` and `drafts` are persisted to localStorage |
 | `api/` | RTK Query endpoints per feature, injected into `baseApi.ts` |
-| `features/` | Slices: `authSlice`, `cart.slice`, `rateSlice` |
+| `features/` | Slices: `authSlice`, `cart.slice`, `rateSlice`, `draft.slice` |
 | `tagTypes.ts` | Registry of RTK Query cache tags |
 | `hooks.ts` | Typed `useAppDispatch` / `useAppSelector` |
 

@@ -3,16 +3,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getOfferCheckoutSummary } from "@/lib/services/Cartprods";
+import { getOfferCheckoutSummary, GetOfferItems } from "@/lib/services/Cartprods";
 import { Suspense } from "react";
-import { OrderSummeryType } from "@/types";
+import { IOffer, OrderSummeryType } from "@/types";
+import { getSellerDonation } from "@/utils/sellerDonation";
 import OfferSummeryTotal from "./OfferSummeryTotal";
 import AuthenticationCard from "../../../cart/[cartGroupId]/_components/AuthenticationCard";
 import DonationCard from "../../../cart/[cartGroupId]/_components/DonationCard";
 import ProcessOrder from "../../../cart/[cartGroupId]/_components/ProcessOrder";
 
 const OfferSummaryCard = ({ offerId }: { offerId: string }) => {
-  const summeryPromise = getOfferCheckoutSummary({ offerId });
+  const summeryPromise = Promise.all([getOfferCheckoutSummary({ offerId }), GetOfferItems(offerId)]);
 
   return (
     <>
@@ -34,11 +35,16 @@ const OfferSummaryCard = ({ offerId }: { offerId: string }) => {
 
 export default OfferSummaryCard;
 
-const SummaryOverview = async ({ summeryPromise, offerId }: { summeryPromise: Promise<{ data: OrderSummeryType }>, offerId: string }) => {
+const SummaryOverview = async ({ summeryPromise, offerId }: { summeryPromise: Promise<[{ data: OrderSummeryType }, { data: IOffer }]>, offerId: string }) => {
 
-  const data = await summeryPromise;
+  const [data, offer] = await summeryPromise;
 
   const summery = data?.data;
+
+  const sellerDonation = getSellerDonation(
+    offer?.data?.offerItems?.map((item) => item?.product) ?? [],
+    summery?.itemTotal || 0
+  );
 
   return (
     <>
@@ -48,7 +54,7 @@ const SummaryOverview = async ({ summeryPromise, offerId }: { summeryPromise: Pr
             Total Order Summary
           </CardTitle>
         </CardHeader>
-        <OfferSummeryTotal summery={summery} cartGroupId={offerId} />
+        <OfferSummeryTotal summery={summery} cartGroupId={offerId} sellerDonation={sellerDonation} />
       </Card>
 
       <AuthenticationCard cartGroupId={offerId} />

@@ -71,6 +71,13 @@ export const profileRouts: ProfileRoute[] = [
         routs: [{ id: 11.5, title: "Requests", rout: "/profile/assisted-sell" }],
     },
     {
+        id: 22,
+        title: "Drafts",
+        rout: "/profile/drafts",
+        roles: SELLER_ROLES,
+        routs: [{ id: 22.5, title: "Your Drafts", rout: "/profile/drafts" }],
+    },
+    {
         id: 12,
         title: "Donation",
         rout: "/profile/donation",

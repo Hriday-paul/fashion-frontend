@@ -136,6 +136,7 @@ Providers (Redux Provider -> PersistGate -> TooltipProvider)
 |---|---|---|
 | `auth` | current user + access token | yes (`auth` key) |
 | `rate` | exchange rates and the user's chosen currency/country | yes (`rate` key) |
+| `drafts` | sell and assisted seller form drafts, per user (their photos are in IndexedDB, see `utils/draftImages.ts`) | yes (`drafts` key) |
 | `cart` | per-cart-group checkout extras (selected shipment, tree count/cost, authentication flag) | no |
 
 Server-side cart contents are not in Redux; they come from the backend via `services/Cartprods.ts` and `Actions/Cart.action.ts`.
